@@ -96,6 +96,23 @@ JavaScript del navegador aplicado al **[RA6](ut6/ra6.md)**: recorrer y modificar
 - [6.8 Tres capas](ut6/tres-capas.md)
 - [Autoevaluación de la UT6](ut6/autoevaluacion.md)
 
+### UT7 — Comunicación asíncrona entre cliente y servidor
+
+Aprende a consultar y enviar datos, actualizar el DOM y probar aplicaciones con Fetch, XMLHttpRequest, Axios y Vue.
+
+- [RA7 y criterios de evaluación](ut7/ra7.md)
+- [Introducción y prácticas descargables](ut7/index.md)
+- [7.1 Comunicación asíncrona](ut7/comunicacion-asincrona.md)
+- [7.2 Mecanismos de comunicación](ut7/mecanismos.md)
+- [7.3 Objetos y promesas](ut7/objetos.md)
+- [7.4 Propiedades y métodos HTTP](ut7/respuesta-http.md)
+- [7.5 Actualización dinámica del DOM](ut7/actualizacion-dom.md)
+- [7.6 Envío y recepción de datos](ut7/formatos.md)
+- [7.7 Compatibilidad entre navegadores](ut7/compatibilidad.md)
+- [7.8 Librerías y frameworks](ut7/librerias.md)
+- [7.9 Proyecto, pruebas y documentación](ut7/proyecto.md)
+- [Autoevaluación de la UT7](ut7/autoevaluacion.md)
+
 ## Cómo navegar
 
 - Usa el **menú lateral** para saltar entre apartados.

@@ -1,0 +1,258 @@
+{
+  "unit": "UT7",
+  "title": "Autoevaluación de la UT7",
+  "questions": [
+    {
+      "topic": "7.1 Comunicación asíncrona · RA7.a",
+      "href": "../comunicacion-asincrona/",
+      "prompt": "Si la red tarda tres segundos, ¿qué se ve antes de recibir el aviso?",
+      "code": "estado.textContent = \"Consultando\";\nconst r = await fetch(\"aviso.txt\");\nestado.textContent = await r.text();",
+      "options": [
+        "El contenido futuro",
+        "Consultando, mientras la página permite escribir",
+        "Una recarga obligatoria",
+        "La URL del archivo"
+      ],
+      "answer": 1,
+      "explain": "El primer cambio ocurre antes de esperar. La función se suspende y el navegador puede atender otros eventos."
+    },
+    {
+      "topic": "7.1 Comunicación asíncrona · RA7.a",
+      "href": "../comunicacion-asincrona/",
+      "prompt": "Se pulsa dos veces. La segunda respuesta llega primero. ¿Qué riesgo existe?",
+      "code": "async function ver(url) {\n  const r = await fetch(url);\n  estado.textContent = await r.text();\n}",
+      "options": [
+        "Se fusionan las respuestas",
+        "Solo se realiza una petición",
+        "Se borra el HTML completo",
+        "La respuesta antigua puede sustituir a la más reciente"
+      ],
+      "answer": 3,
+      "explain": "Cada llamada escribe al terminar. Puedes evitar peticiones simultáneas desactivando el botón durante la consulta."
+    },
+    {
+      "topic": "7.2 Mecanismos de comunicación · RA7.b",
+      "href": "../mecanismos/",
+      "prompt": "¿Qué instrucción inicia el envío?",
+      "code": "const x = new XMLHttpRequest();\nx.open(\"GET\", \"menu.txt\", true);\nx.onload = mostrar;\nx.send();",
+      "options": [
+        "x.send()",
+        "new XMLHttpRequest()",
+        "x.open()",
+        "x.onload = mostrar"
+      ],
+      "answer": 0,
+      "explain": "open configura la petición. El manejador queda registrado antes de que send la inicie."
+    },
+    {
+      "topic": "7.2 Mecanismos de comunicación · RA7.b",
+      "href": "../mecanismos/",
+      "prompt": "¿Qué debe comprobar mostrar si llega un 404?",
+      "code": "x.onload = mostrar;\nx.onerror = fallo;\nx.send();",
+      "options": [
+        "El ancho de la pantalla",
+        "Solo el nombre del archivo",
+        "x.status, porque load puede recibir un 404",
+        "Nada, siempre se ejecuta fallo"
+      ],
+      "answer": 2,
+      "explain": "XHR considera que se ha recibido una respuesta HTTP aunque indique que falta el recurso."
+    },
+    {
+      "topic": "7.3 Objetos y promesas · RA7.c",
+      "href": "../objetos/",
+      "prompt": "¿Qué representa pendiente justo después de llamar a fetch?",
+      "code": "const peticion = new Request(\"ruta.txt\");\nconst pendiente = fetch(peticion);",
+      "options": [
+        "Un objeto Request",
+        "Una promesa de respuesta",
+        "La cadena de la ruta descargada",
+        "Un código HTTP"
+      ],
+      "answer": 1,
+      "explain": "Request describe la petición. Fetch la inicia y devuelve una promesa."
+    },
+    {
+      "topic": "7.3 Objetos y promesas · RA7.c",
+      "href": "../objetos/",
+      "prompt": "¿Cómo se puede usar dos veces el mismo texto?",
+      "code": "const r = await fetch(\"ruta.txt\");\nconst texto = await r.text();",
+      "options": [
+        "Volver a consumir r.text()",
+        "Usar r.json() ahora",
+        "Reutilizar texto",
+        "Consultar r.status como texto del archivo"
+      ],
+      "answer": 2,
+      "explain": "El cuerpo ya se ha consumido. La cadena guardada puede reutilizarse."
+    },
+    {
+      "topic": "7.4 Propiedades y métodos HTTP · RA7.d",
+      "href": "../respuesta-http/",
+      "prompt": "El servidor devuelve 404. ¿Qué se imprime?",
+      "code": "const r = await fetch(\"ausente.txt\");\nconsole.log(r.status, r.ok);",
+      "options": [
+        "404 false",
+        "404 true",
+        "200 false",
+        "Siempre se rechaza la promesa"
+      ],
+      "answer": 0,
+      "explain": "El estado queda fuera del intervalo de 200 a 299. El servidor sí ha respondido."
+    },
+    {
+      "topic": "7.4 Propiedades y métodos HTTP · RA7.d",
+      "href": "../respuesta-http/",
+      "prompt": "¿Qué obtiene tipo si falta la cabecera?",
+      "code": "const tipo = r.headers.get(\"content-type\");",
+      "options": [
+        "false",
+        "Una cadena vacía",
+        "404",
+        "null"
+      ],
+      "answer": 3,
+      "explain": "El método get de las cabeceras devuelve null si no encuentra el nombre."
+    },
+    {
+      "topic": "7.5 Actualización dinámica del DOM · RA7.e",
+      "href": "../actualizacion-dom/",
+      "prompt": "Con dos talleres y dos consultas correctas, ¿cuántas filas quedan al final?",
+      "code": "lista.replaceChildren();\nfor (const t of talleres) {\n  const li = document.createElement(\"li\");\n  li.textContent = t.nombre;\n  lista.append(li);\n}",
+      "options": [
+        "Cuatro",
+        "Cero",
+        "Dos",
+        "Una"
+      ],
+      "answer": 2,
+      "explain": "Cada ejecución vacía primero la lista y añade una fila por taller."
+    },
+    {
+      "topic": "7.5 Actualización dinámica del DOM · RA7.e",
+      "href": "../actualizacion-dom/",
+      "prompt": "¿Qué ocurre si la respuesta contiene un array vacío?",
+      "code": "const filas = await r.json();\nestado.textContent = filas.length ? \"Resultados\" : \"Sin datos\";",
+      "options": [
+        "Sin datos",
+        "Error de red",
+        "Resultados",
+        "Se crea una fila vacía"
+      ],
+      "answer": 0,
+      "explain": "Un array vacío es JSON válido. Su longitud es cero."
+    },
+    {
+      "topic": "7.6 Envío y recepción de datos · RA7.f",
+      "href": "../formatos/",
+      "prompt": "¿Qué tipo tiene plazas tras interpretar este JSON?",
+      "code": "const cuerpo = JSON.stringify({ plazas: 2 });\nconst datos = JSON.parse(cuerpo);\nconsole.log(typeof datos.plazas);",
+      "options": [
+        "string",
+        "boolean",
+        "object",
+        "number"
+      ],
+      "answer": 3,
+      "explain": "El número se serializa sin comillas y JSON.parse recupera un número."
+    },
+    {
+      "topic": "7.6 Envío y recepción de datos · RA7.f",
+      "href": "../formatos/",
+      "prompt": "¿Por qué aparece %26 en el cuerpo?",
+      "code": "const cuerpo = new URLSearchParams({ obra: \"Mar & Sol\" });\nconsole.log(cuerpo.toString());",
+      "options": [
+        "Se ha enviado XML",
+        "Se codifica el signo & que forma parte del título",
+        "Es un fallo HTTP",
+        "Representa el espacio"
+      ],
+      "answer": 1,
+      "explain": "El signo & separa campos. La codificación permite distinguirlo de un carácter del título."
+    },
+    {
+      "topic": "7.7 Compatibilidad entre navegadores · RA7.g",
+      "href": "../compatibilidad/",
+      "prompt": "Existe Fetch y la casilla está marcada. ¿Qué se elige?",
+      "code": "const usar = typeof window.fetch === \"function\" && !casilla.checked;\nconsole.log(usar ? \"Fetch\" : \"XHR\");",
+      "options": [
+        "XHR",
+        "Fetch",
+        "Ambos",
+        "Ninguno"
+      ],
+      "answer": 0,
+      "explain": "La casilla permite probar la alternativa aunque exista Fetch."
+    },
+    {
+      "topic": "7.7 Compatibilidad entre navegadores · RA7.g",
+      "href": "../compatibilidad/",
+      "prompt": "Ambas funciones imprimen el mismo parte en Chrome. ¿Qué falta para comprobar compatibilidad?",
+      "code": "if (forzar) conXHR();\nelse conFetch();",
+      "options": [
+        "Borrar la rama XHR",
+        "Cambiar el contenido de cada archivo",
+        "Repetir la misma prueba en otro navegador y registrar los resultados",
+        "Añadir otro botón en Chrome"
+      ],
+      "answer": 2,
+      "explain": "Forzar dos caminos comprueba las ramas del programa. La comparación entre navegadores exige ejecutar la misma prueba en ambos."
+    },
+    {
+      "topic": "7.8 Librerías y frameworks · RA7.h",
+      "href": "../librerias/",
+      "prompt": "¿Dónde se encuentra el array recibido con Axios?",
+      "code": "const r = await axios.get(\"talleres.json\");",
+      "options": [
+        "r.ok",
+        "r.json()",
+        "r.status",
+        "r.data"
+      ],
+      "answer": 3,
+      "explain": "La respuesta de Axios guarda los datos transformados en data."
+    },
+    {
+      "topic": "7.8 Librerías y frameworks · RA7.h",
+      "href": "../librerias/",
+      "prompt": "¿Qué actualiza las filas vinculadas mediante v-for?",
+      "code": "const r = await axios.get(\"talleres.json\");\nthis.talleres = r.data;",
+      "options": [
+        "El servidor modifica el HTML",
+        "Vue al cambiar el estado",
+        "Axios crea los li",
+        "Solo una recarga"
+      ],
+      "answer": 1,
+      "explain": "Vue observa el estado que utiliza la plantilla y actualiza la lista."
+    },
+    {
+      "topic": "7.9 Proyecto, pruebas y documentación · RA7.i",
+      "href": "../proyecto/",
+      "prompt": "¿Qué dato prueba el rechazo de identificadores repetidos?",
+      "code": "const ids = new Set();\nfor (const t of filas) {\n  if (ids.has(t.id)) return false;\n  ids.add(t.id);\n}",
+      "options": [
+        "Dos filas con id 3",
+        "Un array vacío",
+        "Una fila con id 3",
+        "Dos filas con id 1 y 2"
+      ],
+      "answer": 0,
+      "explain": "La segunda aparición del 3 ya está registrada en el conjunto."
+    },
+    {
+      "topic": "7.9 Proyecto, pruebas y documentación · RA7.i",
+      "href": "../proyecto/",
+      "prompt": "¿Qué prueba comprueba la recuperación tras un fallo de validación?",
+      "code": "try {\n  if (!validar(r.data)) return;\n} finally {\n  this.ocupado = false;\n}",
+      "options": [
+        "Medir el tamaño del CSS",
+        "Probar solo el caso correcto",
+        "Cambiar de navegador sin pulsar nada",
+        "Consultar datos inválidos y luego datos correctos sin recargar"
+      ],
+      "answer": 3,
+      "explain": "finally se ejecuta incluso al salir con return. Hay que comprobar que el botón vuelve a permitir consultas."
+    }
+  ]
+}

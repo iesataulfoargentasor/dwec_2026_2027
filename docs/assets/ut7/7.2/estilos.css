@@ -1,0 +1,9 @@
+body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; font: 1.125rem/1.5 system-ui; color: #153453; background: #f3f7fa; }
+h1 { font-size: 1.6rem; }
+main { padding: 1.4rem; background: white; border-top: 5px solid #007669; }
+label, a { display: block; margin-bottom: 1rem; }
+input, button, select { font: inherit; max-width: 100%; }
+button { padding: .5rem 1rem; background: #006258; color: white; border: 0; border-radius: .35rem; }
+button:disabled { opacity: .6; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+[role=status] { font-weight: bold; }

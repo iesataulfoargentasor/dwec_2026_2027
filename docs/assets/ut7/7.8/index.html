@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7.8 Librerías y frameworks</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script defer src="../vendor/axios.min.js"></script>
+  <script defer src="../vendor/vue.global.prod.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<h1>7.8 Librerías y frameworks</h1>
+<main id="app">
+  <button @click="cargar" :disabled="ocupado">Consultar</button>
+  <p role="status">{{ mensaje }}</p>
+  <ul><li v-for="t in talleres" :key="t.id">{{ t.nombre }} · {{ t.plazas }}</li></ul>
+</main>
+</body>
+</html>
