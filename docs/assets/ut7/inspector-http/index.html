@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspector de avisos HTTP · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+.line{display:flex;align-items:center;gap:8px;margin:17px 0;font-size:.88rem;font-weight:bold}
+.track{flex:1;position:relative;text-align:center;padding-bottom:8px;border-bottom:2px dashed #85a0b7;color:#154c79;font-weight:600}
+.track span{position:absolute;bottom:-10px;left:0;display:none;background:currentColor;padding:3px;border-radius:4px}
+.track span:before{display:block;content:"";width:13px;height:9px;background:linear-gradient(32deg,transparent 46%,white 47% 54%,transparent 55%),linear-gradient(-32deg,transparent 46%,white 47% 54%,transparent 55%)}
+.out,.in{border-bottom-style:solid;border-color:currentColor}
+.in{color:#00695d}
+.out span,.in span{display:block;animation:travel 2.8s ease-in-out forwards}
+.in span{animation-name:reply}
+.pause span{animation-play-state:paused}
+@keyframes travel{to{left:calc(100% - 19px)}}
+@keyframes reply{from{left:calc(100% - 19px)}to{left:0}}
+@media(prefers-reduced-motion:reduce){.track span{animation:none;left:45%}}
+dl{margin:0;background:white;border-radius:9px;overflow:hidden}
+dl div{display:grid;grid-template-columns:46% 54%;align-items:center;padding:7px 10px;border-bottom:1px solid #d5e0eb;min-height:37px}
+dt{font:500 .9rem monospace}
+dd{margin:0;font-size:.94rem;font-weight:600;overflow-wrap:anywhere}
+.active{color:#005d55;background:#d9f6ec;box-shadow:inset 4px 0 #007569}
+.bad{color:#902f17;background:#ffebe3;box-shadow:inset 4px 0 #a13c22}
+#code{background:#153853;color:white;display:block;margin-top:12px;padding:10px;border-radius:8px;font:500 .93rem/1.45 monospace;overflow-wrap:anywhere}
+article{min-height:121px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:142px}.line{font-size:.77rem;gap:4px}dt,dd,#code{font-size:.8rem}dl div{padding:6px 7px;grid-template-columns:47% 53%}#code{min-height:60px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Inspector HTTP</strong>
+<select id="mode" aria-label="Situación de la consulta">
+<option value="200">200 · Aviso en texto</option>
+<option value="json">200 · Aviso en JSON</option>
+<option value="204">204 · Sin contenido</option>
+<option value="404">404 · Archivo ausente</option>
+<option value="500">500 · Error del servidor</option>
+<option value="offline">Sin conexión</option>
+</select></header>
+<div class="line" aria-hidden="true">Navegador<div id="road" class="track"><b id="label"></b><span></span></div>Servidor</div>
+<dl>
+<div><dt>peticion.method</dt><dd></dd></div>
+<div><dt>r.status</dt><dd></dd></div>
+<div><dt>r.ok</dt><dd></dd></div>
+<div><dt>Content-Type</dt><dd></dd></div>
+<div><dt>r.bodyUsed</dt><dd></dd></div>
+<div><dt>Pantalla</dt><dd></dd></div>
+</dl>
+<code id="code"></code>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() {
+  return mode.value === "offline" ? 3 : 5;
+}
+function render() {
+  const net = mode.value === "offline";
+  const json = mode.value === "json";
+  const status = json ? 200 : Number(mode.value);
+  const ok = status >= 200 && status < 300;
+  const read = status === 200;
+  const type = json ? "application/json" : read ? "text/plain" : ok ? "null" : "text/html";
+  const file = json ? "aviso.json" : status === 404 ? "ausente.txt" : "aviso.txt";
+  const finished = phase === end();
+  const received = phase >= 3 && !net;
+  const result = net ? "Sin conexión" : read ? "Aviso de biblioteca" : ok ? "Sin avisos" : "Error HTTP " + status;
+  const captions = [
+    ["// Elige un caso y pulsa Iniciar", "¿Qué mostrará el inspector?", "Avanza paso a paso. La raya indica un dato que aún no tenemos. Cambia de caso para iniciar otra consulta."],
+    ['const peticion = new Request("' + file + '");', "Preparar la petición", "El método predeterminado es GET. Ya conocemos la ruta, pero todavía no hay una respuesta."],
+    ["const r = await fetch(peticion);", "Pedir el recurso", "El navegador inicia la consulta. Aún no sabemos si el servidor podrá responder."],
+    net ? ["catch (error) { /* avisar */ }", "Sin respuesta HTTP", "La petición falla antes de recibir respuesta. No tenemos un objeto r para consultar su estado. Un 404 sí requeriría una respuesta."] :
+    ["console.log(r.status, r.ok);", "Comprobar el estado", "Llega HTTP " + status + ". La propiedad ok vale " + ok + (ok ? " porque el código está entre 200 y 299." : ". El servidor ha respondido, pero la operación ha fallado.")],
+    ['r.headers.get("content-type")', "Inspeccionar la cabecera", status === 204 ? "Esta respuesta no trae Content-Type y get devuelve null. El estado 204 indica que no hay cuerpo." : "El tipo anunciado es " + type + ". Leer las cabeceras no consume el cuerpo. bodyUsed sigue en false."],
+    [json ? "const datos = await r.json();" : read ? "const texto = await r.text();" : ok ? "if (r.status === 204) { /* sin avisos */ }" : "if (!r.ok) { /* mostrar error */ }", "Decidir qué mostrar",
+    json ? "json() interpreta el cuerpo. Mostramos datos.aviso. bodyUsed pasa a true." : read ? "text() lee el cuerpo como cadena. bodyUsed pasa a true y mostramos el aviso." : ok ? "El estado indica éxito sin contenido. Mostramos un mensaje propio sin intentar leer JSON." : "El inspector muestra el código de error y evita usar la página HTML recibida como aviso. El cuerpo sigue sin leerse."]
+  ];
+  const values = [phase ? "GET" : "—",received ? status : "—",received ? String(ok) : "—",phase>=4 ? type : "—",received ? String(finished && read) : "—",finished ? result : phase>=2 ? "Consultando…" : "—"];
+  document.querySelectorAll("dd").forEach((el,i) => {
+    el.textContent = values[i];
+    const current = finished ? i === 5 || (read && i === 4) : phase === 4 ? i === 3 || i === 4 : phase === 3 ? i === 1 || i === 2 : phase === 2 ? i === 5 : phase === 1 && i === 0;
+    el.parentElement.className = current ? (!ok && phase >= 3 && phase !== 4 ? "bad":"active") : "";
+  });
+  const road = get("road");
+  road.classList.toggle("out",phase===2);
+  road.classList.toggle("in",phase===3 && !net);
+  road.classList.toggle("pause",!running);
+  get("label").textContent = phase < 2 ? file : phase === 2 ? "GET →" : net ? "Sin conexión" : "← HTTP " + status;
+  const [code,title,description] = captions[phase];
+  get("code").textContent = code;
+  get("title").textContent = (phase ? phase + " · " : "") + title;
+  get("message").textContent = description;
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  phase++;
+  remaining = 4800;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+render();
+</script>
+</body>
+</html>
