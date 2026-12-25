@@ -8,10 +8,10 @@
       "prompt": "Si la red tarda tres segundos, ¿qué se ve antes de recibir el aviso?",
       "code": "estado.textContent = \"Consultando\";\nconst r = await fetch(\"aviso.txt\");\nestado.textContent = await r.text();",
       "options": [
-        "El contenido futuro",
+        "El texto del archivo antes de recibirlo",
         "Consultando, mientras la página permite escribir",
-        "Una recarga obligatoria",
-        "La URL del archivo"
+        "El estado anterior hasta que termine await",
+        "La URL en lugar del aviso"
       ],
       "answer": 1,
       "explain": "El primer cambio ocurre antes de esperar. La función se suspende y el navegador puede atender otros eventos."
@@ -19,16 +19,44 @@
     {
       "topic": "7.1 Comunicación asíncrona · RA7.a",
       "href": "../comunicacion-asincrona/",
-      "prompt": "Se pulsa dos veces. La segunda respuesta llega primero. ¿Qué riesgo existe?",
+      "prompt": "Se llama primero a ver con el aviso antiguo y después con el nuevo. El nuevo termina antes. ¿Qué queda en pantalla cuando ambas llamadas han terminado?",
       "code": "async function ver(url) {\n  const r = await fetch(url);\n  estado.textContent = await r.text();\n}",
       "options": [
-        "Se fusionan las respuestas",
-        "Solo se realiza una petición",
-        "Se borra el HTML completo",
-        "La respuesta antigua puede sustituir a la más reciente"
+        "Los dos avisos concatenados",
+        "El aviso nuevo, porque se pidió después",
+        "El último aviso solicitado, porque await ordena las llamadas",
+        "El aviso antiguo, porque escribe el último"
       ],
       "answer": 3,
       "explain": "Cada llamada escribe al terminar. Puedes evitar peticiones simultáneas desactivando el botón durante la consulta."
+    },
+    {
+      "topic": "7.1 Comunicación asíncrona · RA7.a",
+      "href": "../comunicacion-asincrona/",
+      "prompt": "¿En qué orden se escriben los mensajes si la petición termina correctamente?",
+      "code": "async function consultar() {\n  console.log(\"A\");\n  await fetch(\"aviso.txt\");\n  console.log(\"B\");\n}\nconsultar();\nconsole.log(\"C\");",
+      "options": [
+        "A, C, B",
+        "A, B, C",
+        "C, A, B",
+        "A, C y nunca B"
+      ],
+      "answer": 0,
+      "explain": "consultar empieza inmediatamente. Al llegar a await devuelve el control al código que escribe C. La continuación escribe B cuando llega la respuesta."
+    },
+    {
+      "topic": "7.1 Comunicación asíncrona · RA7.a",
+      "href": "../comunicacion-asincrona/",
+      "prompt": "¿Qué se consigue si este es el único botón de consulta y se activa con un clic?",
+      "code": "boton.disabled = true;\ntry {\n  const r = await fetch(\"aviso.txt\");\n  estado.textContent = await r.text();\n} finally {\n  boton.disabled = false;\n}",
+      "options": [
+        "Se bloquean todos los campos de la página",
+        "Se cancela la petición si se vuelve a pulsar",
+        "Se evitan nuevos clics en ese botón durante la consulta",
+        "Se reintenta automáticamente si falla la red"
+      ],
+      "answer": 2,
+      "explain": "disabled afecta a ese control. El resto de la página sigue disponible y finally vuelve a habilitar el botón tanto si hay éxito como si se produce un error."
     },
     {
       "topic": "7.2 Mecanismos de comunicación · RA7.b",
@@ -48,15 +76,43 @@
       "topic": "7.2 Mecanismos de comunicación · RA7.b",
       "href": "../mecanismos/",
       "prompt": "¿Qué debe comprobar mostrar si llega un 404?",
-      "code": "x.onload = mostrar;\nx.onerror = fallo;\nx.send();",
+      "code": "const x = new XMLHttpRequest();\nx.open(\"GET\", \"menu.txt\", true);\nx.onload = mostrar;\nx.onerror = fallo;\nx.send();",
       "options": [
-        "El ancho de la pantalla",
-        "Solo el nombre del archivo",
+        "x.onerror, porque contiene el código HTTP",
+        "Solo si responseText está vacío",
         "x.status, porque load puede recibir un 404",
         "Nada, siempre se ejecuta fallo"
       ],
       "answer": 2,
       "explain": "XHR considera que se ha recibido una respuesta HTTP aunque indique que falta el recurso."
+    },
+    {
+      "topic": "7.2 Mecanismos de comunicación · RA7.b",
+      "href": "../mecanismos/",
+      "prompt": "Una pantalla consulta cada 10 segundos. Si el temporizador ejecuta seis veces la función y el turno nunca cambia, ¿cuántas peticiones se inician?",
+      "code": "function consultar() {\n  fetch(\"turno.txt\");\n}\nsetInterval(consultar, 10000);",
+      "options": [
+        "Una, al crear el temporizador",
+        "Cero, porque no hay novedades",
+        "Siete, contando una inicial",
+        "Seis, una por ejecución"
+      ],
+      "answer": 3,
+      "explain": "El sondeo pregunta aunque nada haya cambiado. Aquí no hay una llamada inicial independiente. Cada ejecución invoca fetch una vez."
+    },
+    {
+      "topic": "7.2 Mecanismos de comunicación · RA7.b",
+      "href": "../mecanismos/",
+      "prompt": "Se consulta el mismo archivo con XHR y con Fetch. ¿Cuándo se inicia la segunda petición?",
+      "code": "const x = new XMLHttpRequest();\nx.open(\"GET\", \"menu.txt\", true);\nx.send();\nconst pendiente = fetch(\"menu.txt\");",
+      "options": [
+        "Al leer pendiente con await",
+        "Al ejecutar fetch, sin esperar a que finalice XHR",
+        "Al dispararse load de XHR",
+        "Al ejecutar open, junto con la primera"
+      ],
+      "answer": 1,
+      "explain": "send inicia la petición XHR asíncrona. La línea siguiente inicia otra con Fetch. Pedir el mismo recurso por dos caminos no los convierte en una única llamada."
     },
     {
       "topic": "7.3 Objetos y promesas · RA7.c",
@@ -75,7 +131,7 @@
     {
       "topic": "7.3 Objetos y promesas · RA7.c",
       "href": "../objetos/",
-      "prompt": "¿Cómo se puede usar dos veces el mismo texto?",
+      "prompt": "El archivo contiene texto no vacío. ¿Cómo se puede mostrar dos veces su contenido sin hacer otra petición?",
       "code": "const r = await fetch(\"ruta.txt\");\nconst texto = await r.text();",
       "options": [
         "Volver a consumir r.text()",
@@ -85,6 +141,34 @@
       ],
       "answer": 2,
       "explain": "El cuerpo ya se ha consumido. La cadena guardada puede reutilizarse."
+    },
+    {
+      "topic": "7.3 Objetos y promesas · RA7.c",
+      "href": "../objetos/",
+      "prompt": "¿Qué se escribe en la consola?",
+      "code": "async function plazas() {\n  return 3;\n}\nconst p = plazas();\nconsole.log(await p, await p);",
+      "options": [
+        "3 y undefined",
+        "Dos objetos Promise",
+        "3 y 3",
+        "3 y después un error"
+      ],
+      "answer": 2,
+      "explain": "Una función async devuelve una promesa. Esperar otra vez esa promesa recupera el mismo resultado. Aquí no se está leyendo el cuerpo de una respuesta HTTP."
+    },
+    {
+      "topic": "7.3 Objetos y promesas · RA7.c",
+      "href": "../objetos/",
+      "prompt": "El archivo contiene la palabra Radio sin comillas. ¿Qué línea da como resultado una cadena con ese contenido?",
+      "code": "const r = await fetch(\"nombre.txt\");\n// Elige la línea que falta.",
+      "options": [
+        "const nombre = await r.text();",
+        "const nombre = r.text();",
+        "const nombre = await r.json();",
+        "const nombre = r.status;"
+      ],
+      "answer": 0,
+      "explain": "text() devuelve una promesa y await obtiene el texto. Radio sin comillas no es un documento JSON válido."
     },
     {
       "topic": "7.4 Propiedades y métodos HTTP · RA7.d",
@@ -115,6 +199,34 @@
       "explain": "El método get de las cabeceras devuelve null si no encuentra el nombre."
     },
     {
+      "topic": "7.4 Propiedades y métodos HTTP · RA7.d",
+      "href": "../respuesta-http/",
+      "prompt": "¿Qué muestra la consola antes de llamar a fetch?",
+      "code": "const p = new Request(\"reserva\", {\n  method: \"POST\",\n  body: \"Radio\"\n});\nconsole.log(p.method);",
+      "options": [
+        "GET, porque aún no hay envío",
+        "POST, aunque no se ha enviado nada",
+        "200, porque el cuerpo es válido",
+        "undefined, hasta recibir respuesta"
+      ],
+      "answer": 1,
+      "explain": "Request guarda la configuración. method indica la operación HTTP elegida. Para enviarla habría que ejecutar fetch(p)."
+    },
+    {
+      "topic": "7.4 Propiedades y métodos HTTP · RA7.d",
+      "href": "../respuesta-http/",
+      "prompt": "El servidor devuelve HTTP 200 con el texto «Bienvenido» sin comillas. ¿Qué se imprime?",
+      "code": "const r = await fetch(\"aviso.txt\");\ntry {\n  await r.json();\n  console.log(\"Leído\");\n} catch {\n  console.log(\"Error\", r.status);\n}",
+      "options": [
+        "Leído",
+        "Error 404",
+        "Error 500",
+        "Error 200"
+      ],
+      "answer": 3,
+      "explain": "El intercambio HTTP ha funcionado. Falla la interpretación del cuerpo como JSON. El estado original sigue siendo 200 y para leer este aviso convendría usar text()."
+    },
+    {
       "topic": "7.5 Actualización dinámica del DOM · RA7.e",
       "href": "../actualizacion-dom/",
       "prompt": "Con dos talleres y dos consultas correctas, ¿cuántas filas quedan al final?",
@@ -131,8 +243,8 @@
     {
       "topic": "7.5 Actualización dinámica del DOM · RA7.e",
       "href": "../actualizacion-dom/",
-      "prompt": "¿Qué ocurre si la respuesta contiene un array vacío?",
-      "code": "const filas = await r.json();\nestado.textContent = filas.length ? \"Resultados\" : \"Sin datos\";",
+      "prompt": "¿Qué texto se muestra en estado?",
+      "code": "// Respuesta JSON: []\nconst r = await fetch(\"talleres.json\");\nconst filas = await r.json();\nestado.textContent = filas.length ? \"Resultados\" : \"Sin datos\";",
       "options": [
         "Sin datos",
         "Error de red",
@@ -141,6 +253,34 @@
       ],
       "answer": 0,
       "explain": "Un array vacío es JSON válido. Su longitud es cero."
+    },
+    {
+      "topic": "7.5 Actualización dinámica del DOM · RA7.e",
+      "href": "../actualizacion-dom/",
+      "prompt": "Las dos listas empiezan vacías. ¿Cuántos elementos tiene cada una al final?",
+      "code": "const fila = document.createElement(\"li\");\nfila.textContent = \"Radio\";\nprimera.append(fila);\nsegunda.append(fila);\nconsole.log(primera.children.length,\n            segunda.children.length);",
+      "options": [
+        "1 y 1",
+        "0 y 1",
+        "1 y 0",
+        "0 y 0"
+      ],
+      "answer": 1,
+      "explain": "Solo se ha creado un nodo. Al insertarlo en la segunda lista se mueve desde la primera. Para tener dos filas independientes habría que crear dos nodos."
+    },
+    {
+      "topic": "7.5 Actualización dinámica del DOM · RA7.e",
+      "href": "../actualizacion-dom/",
+      "prompt": "La lista está vacía. ¿Qué muestra el contador?",
+      "code": "let total = 0;\nfor (const plazas of [2, 0, 3]) {\n  if (plazas > 0) {\n    const li = document.createElement(\"li\");\n    li.textContent = plazas;\n    lista.append(li);\n    total += plazas;\n  }\n}\ncontador.textContent = lista.children.length + \" / \" + total;",
+      "options": [
+        "3 / 5",
+        "2 / 3",
+        "5 / 2",
+        "2 / 5"
+      ],
+      "answer": 3,
+      "explain": "Se crean dos filas, una por cada cantidad positiva. El total suma las plazas de esas filas, 2 + 3."
     },
     {
       "topic": "7.6 Envío y recepción de datos · RA7.f",
@@ -171,6 +311,34 @@
       "explain": "El signo & separa campos. La codificación permite distinguirlo de un carácter del título."
     },
     {
+      "topic": "7.6 Envío y recepción de datos · RA7.f",
+      "href": "../formatos/",
+      "prompt": "¿Qué combinación describe el cuerpo enviado al servidor?",
+      "code": "await fetch(\"/reserva\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ plazas: 2 })\n});",
+      "options": [
+        "Un objeto JavaScript que conserva sus métodos",
+        "Un formulario con el campo plazas=2",
+        "Un texto JSON con el número 2 sin comillas",
+        "Una consulta GET con plazas en la URL"
+      ],
+      "answer": 2,
+      "explain": "JSON.stringify produce texto y conserva el tipo numérico del valor. Content-Type informa al servidor del formato de ese cuerpo."
+    },
+    {
+      "topic": "7.6 Envío y recepción de datos · RA7.f",
+      "href": "../formatos/",
+      "prompt": "El servidor devuelve el texto JSON indicado en el comentario. ¿Qué muestra la consola?",
+      "code": "// Respuesta: {\"plazas\":\"2\"}\nconst r = await fetch(\"reserva.json\");\nconst datos = await r.json();\nconsole.log(datos.plazas + 1);",
+      "options": [
+        "21 como cadena",
+        "3 como número",
+        "2 como número",
+        "Un error de sintaxis JSON"
+      ],
+      "answer": 0,
+      "explain": "Las comillas de «2» indican una cadena. Al sumar 1 con el operador + se concatena. Si el contrato exige un número, conviene comprobar el tipo recibido."
+    },
+    {
       "topic": "7.7 Compatibilidad entre navegadores · RA7.g",
       "href": "../compatibilidad/",
       "prompt": "Existe Fetch y la casilla está marcada. ¿Qué se elige?",
@@ -190,13 +358,41 @@
       "prompt": "Ambas funciones imprimen el mismo parte en Chrome. ¿Qué falta para comprobar compatibilidad?",
       "code": "if (forzar) conXHR();\nelse conFetch();",
       "options": [
-        "Borrar la rama XHR",
-        "Cambiar el contenido de cada archivo",
+        "Ejecutar otra vez solo con Fetch en Chrome",
+        "Cambiar de archivo al cambiar de navegador",
         "Repetir la misma prueba en otro navegador y registrar los resultados",
-        "Añadir otro botón en Chrome"
+        "Forzar XHR una tercera vez en Chrome"
       ],
       "answer": 2,
       "explain": "Forzar dos caminos comprueba las ramas del programa. La comparación entre navegadores exige ejecutar la misma prueba en ambos."
+    },
+    {
+      "topic": "7.7 Compatibilidad entre navegadores · RA7.g",
+      "href": "../compatibilidad/",
+      "prompt": "¿Qué ocurre en un navegador que entiende esta sintaxis pero carece de las dos API?",
+      "code": "if (typeof window.fetch === \"function\") {\n  conFetch();\n} else if (typeof window.XMLHttpRequest === \"function\") {\n  conXHR();\n} else {\n  estado.textContent = \"Consulta no disponible\";\n}",
+      "options": [
+        "Se intenta usar Fetch",
+        "Se ejecuta conXHR",
+        "Se llama primero a conFetch y después a conXHR",
+        "Se muestra el aviso sin iniciar peticiones"
+      ],
+      "answer": 3,
+      "explain": "Se comprueba cada capacidad antes de usarla. Cuando faltan ambas se ofrece un mensaje comprensible y no se llama a ninguna de las funciones."
+    },
+    {
+      "topic": "7.7 Compatibilidad entre navegadores · RA7.g",
+      "href": "../compatibilidad/",
+      "prompt": "El recurso devuelve 404 en dos navegadores. ¿Qué conviene comprobar primero?",
+      "code": "const r = await fetch(\"partes/hoy.txt\");\nconsole.log(r.url, r.status);",
+      "options": [
+        "La versión de CSS de cada navegador",
+        "Si la URL final coincide con la ruta y el nombre del archivo publicado",
+        "Si al quitar await aparece el archivo",
+        "Si hay que reemplazar todas las consultas por XHR"
+      ],
+      "answer": 1,
+      "explain": "Los dos navegadores han recibido respuesta. Comprueba en Red la dirección solicitada y las mayúsculas del nombre antes de atribuir el problema a la compatibilidad."
     },
     {
       "topic": "7.8 Librerías y frameworks · RA7.h",
@@ -215,7 +411,7 @@
     {
       "topic": "7.8 Librerías y frameworks · RA7.h",
       "href": "../librerias/",
-      "prompt": "¿Qué actualiza las filas vinculadas mediante v-for?",
+      "prompt": "En un método de Vue, talleres es una propiedad reactiva. ¿Quién actualiza las filas vinculadas mediante v-for?",
       "code": "const r = await axios.get(\"talleres.json\");\nthis.talleres = r.data;",
       "options": [
         "El servidor modifica el HTML",
@@ -225,6 +421,34 @@
       ],
       "answer": 1,
       "explain": "Vue observa el estado que utiliza la plantilla y actualiza la lista."
+    },
+    {
+      "topic": "7.8 Librerías y frameworks · RA7.h",
+      "href": "../librerias/",
+      "prompt": "Con la configuración predeterminada de Axios y un HTTP 404 accesible, ¿qué aparece?",
+      "code": "try {\n  const r = await axios.get(\"ausente.json\");\n  console.log(\"Datos\", r.status);\n} catch (error) {\n  console.log(\"Fallo\", error.response.status);\n}",
+      "options": [
+        "Fallo 404",
+        "Datos 404",
+        "Fallo 200",
+        "Datos undefined"
+      ],
+      "answer": 0,
+      "explain": "Axios rechaza por defecto los estados fuera de 200–299. En este caso sí existe error.response. Con Fetch habría que comprobar r.ok para detectar el 404."
+    },
+    {
+      "topic": "7.8 Librerías y frameworks · RA7.h",
+      "href": "../librerias/",
+      "prompt": "La plantilla muestra {{ total }}. total empieza en 2. ¿Qué verá el usuario después de una pulsación y de que Vue actualice la vista?",
+      "code": "Vue.createApp({\n  data() { return { total: 2 }; },\n  methods: {\n    sumar() { this.total += 1; }\n  }\n}).mount(\"#app\");\n// Botón de la plantilla con @click=\"sumar\"",
+      "options": [
+        "2 hasta que Axios solicite datos",
+        "3 después de una petición HTTP",
+        "3 sin realizar peticiones",
+        "1 porque Vue reinicia el estado"
+      ],
+      "answer": 2,
+      "explain": "El método modifica una propiedad reactiva. Vue actualiza el texto vinculado. Ninguna instrucción solicita datos al servidor."
     },
     {
       "topic": "7.9 Proyecto, pruebas y documentación · RA7.i",
@@ -246,13 +470,41 @@
       "prompt": "¿Qué prueba comprueba la recuperación tras un fallo de validación?",
       "code": "try {\n  if (!validar(r.data)) return;\n} finally {\n  this.ocupado = false;\n}",
       "options": [
-        "Medir el tamaño del CSS",
+        "Consultar dos veces el mismo archivo inválido",
         "Probar solo el caso correcto",
-        "Cambiar de navegador sin pulsar nada",
+        "Recargar la página antes de probar datos válidos",
         "Consultar datos inválidos y luego datos correctos sin recargar"
       ],
       "answer": 3,
       "explain": "finally se ejecuta incluso al salir con return. Hay que comprobar que el botón vuelve a permitir consultas."
+    },
+    {
+      "topic": "7.9 Proyecto, pruebas y documentación · RA7.i",
+      "href": "../proyecto/",
+      "prompt": "Este cálculo debería sumar las plazas. ¿Qué entrada descubre el fallo y qué resultado se debe registrar?",
+      "code": "function sumar(filas) {\n  let total = 0;\n  for (const n of filas) {\n    if (n > 0) total = n;\n  }\n  return total;\n}",
+      "options": [
+        "[2, 0] · Esperado 2, observado 0",
+        "[2, 0, 3] · Esperado 5, observado 3",
+        "[0] · Esperado 0, observado 1",
+        "[3] · Esperado 3, observado 0"
+      ],
+      "answer": 1,
+      "explain": "La asignación sustituye el total en cada vuelta con plazas. P02 revela el fallo. Tras cambiar a total += n, repite la prueba y registra la nueva ejecución por separado."
+    },
+    {
+      "topic": "7.9 Proyecto, pruebas y documentación · RA7.i",
+      "href": "../proyecto/",
+      "prompt": "P07 exige mostrar el error, retirar las filas y permitir otra consulta. Tras pedir ausente.json se observa esta salida. ¿Qué anotarías en PRUEBAS.md?",
+      "code": "console.log(mensaje, disponibles.length, ocupado);\n// HTTP 404  0  false\n// El botón está habilitado.",
+      "options": [
+        "P07 pasa. Falta ejecutar P08 sin recargar para verificar la recuperación",
+        "P07 falla porque el servidor devuelve 404",
+        "P07 y P08 pasan porque el botón está activo",
+        "P07 queda pendiente hasta que el archivo exista"
+      ],
+      "answer": 0,
+      "explain": "El 404 era intencionado y la pantalla cumple las tres condiciones. Para dar por superada P08 hay que consultar talleres.json y comprobar que se muestra Radio con dos plazas."
     }
   ]
 }
