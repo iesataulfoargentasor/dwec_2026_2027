@@ -4,7 +4,7 @@
   "questions": [
     {
       "topic": "6.1 El modelo DOM · RA6.a",
-      "href": "../modelo-dom/",
+      "href": "../modelo-dom/#de-la-ventana-al-documento",
       "prompt": "¿Qué dos valores aparecen en la consola al comparar el documento con su elemento raíz?",
       "code": "const raiz = document.documentElement;\nconsole.log(window.document === document);\nconsole.log(raiz === document);",
       "options": [
@@ -18,7 +18,7 @@
     },
     {
       "topic": "6.1 El modelo DOM · RA6.a",
-      "href": "../modelo-dom/",
+      "href": "../modelo-dom/#que-cuenta-como-nodo",
       "prompt": "En el tablón de la biblioteca, ¿cuántos nodos hijos directos y cuántos elementos hijos tiene el párrafo, en ese orden?",
       "code": "<p id=\"sesion\">Lectura en <strong>Sala 2</strong>.</p>\n<script>\n  const p = document.getElementById(\"sesion\");\n  console.log(p.childNodes.length, p.children.length);\n</script>",
       "options": [
@@ -32,21 +32,21 @@
     },
     {
       "topic": "6.1 El modelo DOM · RA6.a",
-      "href": "../modelo-dom/",
-      "prompt": "¿Qué relación confirma el código entre estos dos elementos de la radio escolar?",
-      "code": "<section id=\"radio\">\n  <h2 id=\"titulo\">Recreo</h2>\n  <p id=\"lugar\">Estudio 1</p>\n</section>\n<script>\n  const a = document.getElementById(\"titulo\");\n  const b = document.getElementById(\"lugar\");\n  console.log(a.parentElement === b.parentElement);\n</script>",
+      "href": "../modelo-dom/#relaciones-entre-nodos",
+      "prompt": "En el panel de radio, ¿qué relación hay entre los títulos y qué muestra la consola?",
+      "code": "<section id=\"radio\">\n  <h2 id=\"titulo\">Recreo</h2>\n  <div><h3 id=\"programa\">Entrevista</h3></div>\n</section>\n<script>\n  const a = document.getElementById(\"titulo\");\n  const b = document.getElementById(\"programa\");\n  console.log(a.parentElement === b.parentElement);\n</script>",
       "options": [
-        "Son hermanos porque comparten el mismo padre.",
-        "El título es padre del párrafo.",
-        "El párrafo es hijo del título por aparecer después.",
-        "Son el mismo elemento porque están en la misma sección."
+        "Comparten un antepasado, pero tienen padres distintos. Se muestra false.",
+        "Son hermanos por estar en la misma sección. Se muestra true.",
+        "El h3 es hijo del h2. Se muestra false.",
+        "Los dos son hijos directos de section. Se muestra true."
       ],
       "answer": 0,
-      "explain": "Ambas propiedades apuntan a la misma sección. El salto de línea entre los elementos no cambia quién es su padre."
+      "explain": "Sube un nivel desde cada título. Desde h2 llegas a section y desde h3 llegas a div. La sección contiene ambos títulos, pero solo es el padre directo del primero."
     },
     {
       "topic": "6.1 El modelo DOM · RA6.a",
-      "href": "../modelo-dom/",
+      "href": "../modelo-dom/#tres-formas-de-mirar-la-misma-pagina",
       "prompt": "Se pulsa el botón una vez. ¿Qué texto muestra entonces la página y qué texto sigue escrito en el párrafo del archivo original?",
       "code": "<p id=\"estado\">En espera</p>\n<button id=\"iniciar\">Emitir</button>\n<script>\n  const b = document.getElementById(\"iniciar\");\n  b.addEventListener(\"click\", function () {\n    document.getElementById(\"estado\").textContent = \"En directo\";\n  });\n</script>",
       "options": [
@@ -60,7 +60,7 @@
     },
     {
       "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
-      "href": "../objetos-propiedades/",
+      "href": "../objetos-propiedades/#comparar-nodename-nodevalue-y-textcontent",
       "prompt": "¿Qué muestra cada consulta del inspector de la cartelera?",
       "code": "<p id=\"sala\">Sala 2</p>\n<script>\n  const sala = document.getElementById(\"sala\");\n  console.log(sala.nodeValue);\n  console.log(sala.firstChild.nodeValue);\n</script>",
       "options": [
@@ -74,7 +74,7 @@
     },
     {
       "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
-      "href": "../objetos-propiedades/",
+      "href": "../objetos-propiedades/#identificar-el-tipo-con-nodetype",
       "prompt": "Una nota interna no aparece en pantalla. ¿Qué valores obtiene el programa?",
       "code": "<div id=\"nota\"><!--Revisar el marco--></div>\n<script>\n  const nota = document.getElementById(\"nota\");\n  console.log(nota.hasChildNodes(), nota.children.length);\n  console.log(nota.firstChild.nodeType === Node.COMMENT_NODE);\n</script>",
       "options": [
@@ -88,7 +88,7 @@
     },
     {
       "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
-      "href": "../objetos-propiedades/",
+      "href": "../objetos-propiedades/#metodos-de-node-temario",
       "prompt": "¿Qué valor tiene la variable «primero» al final y por qué?",
       "code": "<p id=\"premio\"></p>\n<script>\n  const p = document.getElementById(\"premio\");\n  let primero = \"Sin hijos\";\n  if (p.hasChildNodes()) {\n    primero = p.firstChild.nodeName;\n  }\n  console.log(primero);\n</script>",
       "options": [
@@ -102,21 +102,21 @@
     },
     {
       "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
-      "href": "../objetos-propiedades/",
-      "prompt": "¿Qué pareja describe correctamente al elemento html?",
-      "code": "const html = document.documentElement;\nconsole.log(html.parentNode === document);\nconsole.log(html.parentElement);",
+      "href": "../objetos-propiedades/#padre-y-documento-propietario",
+      "prompt": "En la ficha de una exposición, ¿qué comparaciones dan verdadero?",
+      "code": "<section id=\"ficha\"><h2>Fotografía</h2></section>\n<script>\n  const titulo = document.getElementById(\"ficha\").firstElementChild;\n  console.log(titulo.parentElement === document);\n  console.log(titulo.ownerDocument === document);\n  console.log(titulo.parentNode === titulo.parentElement);\n</script>",
       "options": [
-        "false y null",
-        "true y body",
-        "false y head",
-        "true y null"
+        "La primera y la segunda.",
+        "La primera y la tercera.",
+        "Solo la primera.",
+        "La segunda y la tercera."
       ],
       "answer": 3,
-      "explain": "El padre de html es el documento. parentNode lo devuelve, pero parentElement solo devuelve un padre de tipo elemento."
+      "explain": "El padre inmediato del título es section. Tanto parentNode como parentElement devuelven esa sección porque es un elemento. ownerDocument identifica el documento al que pertenece el título."
     },
     {
       "topic": "6.3 Acceso al documento · RA6.c",
-      "href": "../acceso-documento/",
+      "href": "../acceso-documento/#selectores-css-y-ambito-de-busqueda",
       "prompt": "¿Qué recuentos se obtienen al consultar la agenda completa y después solo la de hoy?",
       "code": "<ul id=\"hoy\">\n  <li class=\"libre\">Radio</li>\n  <li>Cine</li>\n</ul>\n<ul><li class=\"libre\">Teatro</li></ul>\n<script>\n  const hoy = document.getElementById(\"hoy\");\n  console.log(document.querySelectorAll(\"li.libre\").length);\n  console.log(hoy.querySelectorAll(\"li.libre\").length);\n</script>",
       "options": [
@@ -130,7 +130,7 @@
     },
     {
       "topic": "6.3 Acceso al documento · RA6.c",
-      "href": "../acceso-documento/",
+      "href": "../acceso-documento/#colecciones-en-vivo-y-listas-estaticas",
       "prompt": "¿Qué ocurre con las dos colecciones al retirar la clase libre?",
       "code": "<ul id=\"lista\">\n  <li class=\"libre\">Radio</li>\n  <li class=\"libre\">Cine</li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  const a = lista.getElementsByClassName(\"libre\");\n  const b = lista.querySelectorAll(\".libre\");\n  b[0].classList.remove(\"libre\");\n  console.log(a.length, b.length);\n</script>",
       "options": [
@@ -144,7 +144,7 @@
     },
     {
       "topic": "6.3 Acceso al documento · RA6.c",
-      "href": "../acceso-documento/",
+      "href": "../acceso-documento/#clases-y-datos-propios",
       "prompt": "¿Cuántas plazas suma el buscador y qué pasaría si se quitase Number de la expresión?",
       "code": "<ul id=\"turno\">\n  <li data-plazas-libres=\"2\">Radio</li>\n  <li data-plazas-libres=\"5\">Robótica</li>\n</ul>\n<script>\n  let total = 0;\n  for (const fila of document.querySelectorAll(\"#turno li\")) {\n    total += Number(fila.dataset.plazasLibres);\n  }\n  console.log(total);\n</script>",
       "options": [
@@ -158,21 +158,21 @@
     },
     {
       "topic": "6.3 Acceso al documento · RA6.c",
-      "href": "../acceso-documento/",
-      "prompt": "Con esta sangría, ¿qué nombres de nodo se imprimen al buscar el primer hijo?",
-      "code": "<ul id=\"cine\">\n  <li>Sesión de tarde</li>\n</ul>\n<script>\n  const cine = document.getElementById(\"cine\");\n  console.log(cine.firstChild.nodeName);\n  console.log(cine.firstElementChild.nodeName);\n</script>",
+      "href": "../acceso-documento/#y-si-no-hay-coincidencias",
+      "prompt": "El buscador filtra por turno dentro de la lista de hoy. ¿Qué obtiene si no hay talleres de tarde en esa lista?",
+      "code": "<ul id=\"hoy\"><li data-turno=\"mañana\">Radio</li></ul>\n<ul><li data-turno=\"tarde\">Cine</li></ul>\n<script>\n  const hoy = document.getElementById(\"hoy\");\n  const filtro = '[data-turno=\"tarde\"]';\n  const primero = hoy.querySelector(filtro);\n  const todos = hoy.querySelectorAll(filtro);\n  console.log(primero === null, todos.length);\n</script>",
       "options": [
-        "#text y LI",
-        "LI y LI",
-        "UL y LI",
-        "#text y #text"
+        "true y 0",
+        "false y 1",
+        "true y 1",
+        "Se produce un error al consultar length porque todos vale null."
       ],
       "answer": 0,
-      "explain": "Tras la apertura de ul hay un salto de línea y espacios. firstChild devuelve ese texto. firstElementChild lo omite y llega al li."
+      "explain": "Cine está fuera de la lista consultada. Sin coincidencias, querySelector devuelve null y querySelectorAll devuelve una lista vacía. Puedes leer su longitud sin comprobar antes si vale null."
     },
     {
       "topic": "6.4 Crear y modificar elementos · RA6.d",
-      "href": "../crear-modificar/",
+      "href": "../crear-modificar/#mover-frente-a-copiar",
       "prompt": "Al revisar un equipo, ¿cuántas filas quedan en cada lista y se conserva la referencia original?",
       "code": "<ul id=\"cola\"><li>Portátil</li></ul>\n<ul id=\"hechas\"></ul>\n<script>\n  const a = document.getElementById(\"cola\");\n  const b = document.getElementById(\"hechas\");\n  const fila = a.firstElementChild;\n  b.append(fila);\n  console.log(a.children.length, b.children.length);\n  console.log(b.firstElementChild === fila);\n</script>",
       "options": [
@@ -186,21 +186,21 @@
     },
     {
       "topic": "6.4 Crear y modificar elementos · RA6.d",
-      "href": "../crear-modificar/",
-      "prompt": "¿En qué orden quedan las secciones de la radio?",
-      "code": "<ol id=\"cola\"><li>Noticias</li><li>Cine</li></ol>\n<script>\n  const cola = document.getElementById(\"cola\");\n  const aviso = document.createElement(\"li\");\n  aviso.textContent = \"Aviso\";\n  cola.insertBefore(aviso, cola.lastElementChild);\n</script>",
+      "href": "../crear-modificar/#elegir-la-posicion",
+      "prompt": "En la escaleta de radio se inserta un aviso y se cancela una sección. ¿En qué orden quedan las filas?",
+      "code": "<ol id=\"cola\"><li>Noticias</li><li>Cine</li><li>Deportes</li></ol>\n<script>\n  const cola = document.getElementById(\"cola\");\n  const cine = cola.children[1];\n  const aviso = document.createElement(\"li\");\n  aviso.textContent = \"Aviso\";\n  cola.insertBefore(aviso, cine);\n  cine.remove();\n</script>",
       "options": [
-        "Aviso, Noticias, Cine",
-        "Noticias, Cine, Aviso",
-        "Aviso, Cine",
-        "Noticias, Aviso, Cine"
+        "Noticias, Cine, Deportes",
+        "Aviso, Noticias, Deportes",
+        "Noticias, Deportes, Aviso",
+        "Noticias, Aviso, Deportes"
       ],
       "answer": 3,
-      "explain": "La referencia es Cine, el último elemento. insertBefore coloca la fila justo delante de Cine y conserva las dos filas originales."
+      "explain": "Antes de insertar, cine guarda una referencia al segundo elemento. El aviso ocupa esa posición y Cine pasa a la tercera. La referencia sigue apuntando a Cine y remove() retira esa fila."
     },
     {
       "topic": "6.4 Crear y modificar elementos · RA6.d",
-      "href": "../crear-modificar/",
+      "href": "../crear-modificar/#documentfragment",
       "prompt": "¿Qué queda en el fragmento y en la lista después de insertar el bloque?",
       "code": "<ul id=\"destino\"><li>UT4</li></ul>\n<script>\n  const lista = document.getElementById(\"destino\");\n  const bloque = document.createDocumentFragment();\n  for (const nombre of [\"UT5\", \"UT6\"]) {\n    const fila = document.createElement(\"li\");\n    fila.textContent = nombre;\n    bloque.append(fila);\n  }\n  lista.append(bloque);\n  console.log(bloque.children.length, lista.children.length);\n</script>",
       "options": [
@@ -214,7 +214,7 @@
     },
     {
       "topic": "6.4 Crear y modificar elementos · RA6.d",
-      "href": "../crear-modificar/",
+      "href": "../crear-modificar/#texto-literal-y-marcado-html",
       "prompt": "¿Qué verá el usuario y cuántos elementos hijos tendrá el párrafo?",
       "code": "<p id=\"estado\"><strong>Pendiente</strong></p>\n<script>\n  const p = document.getElementById(\"estado\");\n  p.textContent = \"<b>Revisado</b>\";\n  console.log(p.children.length);\n</script>",
       "options": [
@@ -228,21 +228,21 @@
     },
     {
       "topic": "6.5 Eventos del modelo · RA6.e",
-      "href": "../eventos-dom/",
-      "prompt": "Este script se ejecuta en head, antes de leer el único h1 del body. ¿Qué muestra la consola al llegar DOMContentLoaded?",
-      "code": "const inicial = document.getElementById(\"titulo\");\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  const ahora = document.getElementById(\"titulo\");\n  console.log(inicial === null, ahora === null);\n});\n// El cuerpo contiene <h1 id=\"titulo\">Aula</h1>",
+      "href": "../eventos-dom/#lectura-de-la-secuencia",
+      "prompt": "Este script se ejecuta en head antes del único título del body. ¿En qué orden aparecen los mensajes al cargar la página?",
+      "code": "const inicial = document.getElementById(\"titulo\");\nwindow.addEventListener(\"load\", function () {\n  console.log(\"Carga\");\n});\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  const ahora = document.getElementById(\"titulo\");\n  console.log(\"Árbol\", inicial === null, ahora === null);\n});\n// Después del script, el body contiene <h1 id=\"titulo\">Aula</h1>",
       "options": [
-        "false false",
-        "true true",
-        "true false",
-        "false true"
+        "Carga y después Árbol true false.",
+        "Árbol false false y después Carga.",
+        "Árbol true false y después Carga.",
+        "Árbol true true y después Carga."
       ],
       "answer": 2,
-      "explain": "La primera búsqueda da null. Cuando el árbol está listo, la segunda encuentra el título. El resultado guardado en inicial no cambia por sí solo."
+      "explain": "La búsqueda inicial se hace antes de leer el título y guarda null. Al dispararse DOMContentLoaded la nueva búsqueda ya lo encuentra. Después se dispara load, aunque su manejador se haya registrado primero."
     },
     {
       "topic": "6.5 Eventos del modelo · RA6.e",
-      "href": "../eventos-dom/",
+      "href": "../eventos-dom/#laboratorio-de-clics",
       "prompt": "Se pulsa directamente sobre las letras del span. ¿Qué pareja se imprime?",
       "code": "<ul id=\"lista\">\n  <li><button><span>Atender</span></button></li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  lista.addEventListener(\"click\", function (e) {\n    console.log(e.target.nodeName, e.currentTarget.nodeName);\n  });\n</script>",
       "options": [
@@ -256,7 +256,7 @@
     },
     {
       "topic": "6.5 Eventos del modelo · RA6.e",
-      "href": "../eventos-dom/",
+      "href": "../eventos-dom/#cuando-funciona-la-delegacion",
       "prompt": "El botón se crea después de registrar el manejador. ¿Qué ocurre al pulsarlo una vez?",
       "code": "<div id=\"panel\"></div>\n<script>\n  const panel = document.getElementById(\"panel\");\n  panel.addEventListener(\"click\", function (e) {\n    const b = e.target.closest(\"button\");\n    if (b) console.log(b.dataset.accion);\n  });\n  const boton = document.createElement(\"button\");\n  boton.dataset.accion = \"sumar\";\n  boton.textContent = \"Votar\";\n  panel.append(boton);\n</script>",
       "options": [
@@ -270,7 +270,7 @@
     },
     {
       "topic": "6.5 Eventos del modelo · RA6.e",
-      "href": "../eventos-dom/",
+      "href": "../eventos-dom/#errores-frecuentes",
       "prompt": "Tras abrir esta página se pulsa un único botón. ¿Qué valor queda en votos después del clic?",
       "code": "<div id=\"panel\"><button>Sumar</button></div>\n<script>\n  const panel = document.getElementById(\"panel\");\n  let votos = 0;\n  function preparar() {\n    panel.addEventListener(\"click\", function () {\n      votos++;\n    });\n  }\n  preparar();\n  preparar();\n</script>",
       "options": [
@@ -284,7 +284,7 @@
     },
     {
       "topic": "6.6 Diferencias entre navegadores · RA6.f",
-      "href": "../diferencias-navegadores/",
+      "href": "../diferencias-navegadores/#leer-los-resultados",
       "prompt": "Sin reglas CSS adicionales, ¿qué textos devuelve este párrafo visible en dos navegadores que aplican hidden?",
       "code": "<p id=\"aviso\">Aula 2<span hidden> interna</span></p>\n<script>\n  const p = document.getElementById(\"aviso\");\n  console.log(p.textContent);\n  console.log(p.innerText);\n</script>",
       "options": [
@@ -298,21 +298,21 @@
     },
     {
       "topic": "6.6 Diferencias entre navegadores · RA6.f",
-      "href": "../diferencias-navegadores/",
-      "prompt": "La casilla aparece marcada. El usuario la desmarca una vez. ¿Qué resultado debe anotar para comparar los dos navegadores?",
+      "href": "../diferencias-navegadores/#leer-los-resultados",
+      "prompt": "Dos compañeros desmarcan la casilla. En A se anota el primer valor y en B el segundo. ¿Qué deben hacer antes de atribuir la diferencia al navegador?",
       "code": "<input id=\"activo\" type=\"checkbox\" checked>\n<script>\n  const c = document.getElementById(\"activo\");\n  c.addEventListener(\"change\", function () {\n    console.log(c.hasAttribute(\"checked\"), c.checked);\n  });\n</script>",
       "options": [
-        "true false",
-        "false false",
-        "false true",
-        "true true"
+        "Comparar c.checked en ambos tras desmarcar. En ambos se espera false.",
+        "Comparar el atributo de A con la propiedad de B. Ambos deberían valer false.",
+        "Mirar solo el atributo, que siempre refleja la última pulsación.",
+        "Eliminar el atributo en B antes de repetir la prueba solo en A."
       ],
       "answer": 0,
-      "explain": "El atributo checked sigue presente y describe el estado predeterminado. La propiedad checked refleja la selección actual. Compara la misma propiedad en ambos navegadores."
+      "explain": "Se imprimen true y false en la misma prueba. El atributo checked sigue presente y describe el estado inicial. La propiedad checked refleja la selección actual. Para comparar navegadores hay que medir lo mismo tras realizar los mismos pasos."
     },
     {
       "topic": "6.6 Diferencias entre navegadores · RA6.f",
-      "href": "../diferencias-navegadores/",
+      "href": "../diferencias-navegadores/#lectura-del-resultado",
       "prompt": "En A se imprime week, week y una cadena vacía. En B se imprime week, text y 2026-W54. ¿Qué conclusión permiten los datos?",
       "code": "<input id=\"semana\" type=\"week\" required>\n<script>\n  const campo = document.getElementById(\"semana\");\n  campo.value = \"2026-W54\";\n  console.log(campo.getAttribute(\"type\"));\n  console.log(campo.type);\n  console.log(campo.value);\n</script>",
       "options": [
@@ -326,7 +326,7 @@
     },
     {
       "topic": "6.6 Diferencias entre navegadores · RA6.f",
-      "href": "../diferencias-navegadores/",
+      "href": "../diferencias-navegadores/#laboratorio-2-el-modo-del-documento",
       "prompt": "Con el mismo navegador se prueba este fragmento en dos documentos HTML idénticos salvo por el doctype. En el primero se obtiene CSS1Compat y false. En el segundo, BackCompat y true. ¿Qué se ha comprobado?",
       "code": "<div class=\"Aula\">Taller</div>\n<script>\n  console.log(document.compatMode);\n  console.log(document.querySelector(\".aula\") !== null);\n</script>",
       "options": [
@@ -340,7 +340,7 @@
     },
     {
       "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
-      "href": "../compatibilidad/",
+      "href": "../compatibilidad/#laboratorio-vaciar-una-lista-por-dos-caminos",
       "prompt": "En el laboratorio está disponible replaceChildren y se ha marcado la casilla de prueba. ¿Qué camino se elige?",
       "code": "<ul id=\"lista\"><li>Cámara</li></ul>\n<input id=\"forzar\" type=\"checkbox\" checked>\n<script>\n  const lista = document.getElementById(\"lista\");\n  const forzar = document.getElementById(\"forzar\");\n  const disponible = typeof lista.replaceChildren === \"function\";\n  if (disponible && !forzar.checked) {\n    console.log(\"replaceChildren\");\n  } else {\n    console.log(\"removeChild\");\n  }\n</script>",
       "options": [
@@ -354,7 +354,7 @@
     },
     {
       "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
-      "href": "../compatibilidad/",
+      "href": "../compatibilidad/#como-interpretar-la-prueba",
       "prompt": "¿Por qué esta alternativa no consigue dejar la lista sin nodos, aunque desaparezcan sus dos elementos?",
       "code": "<ul id=\"lista\">\n  <li>Radio</li>\n  <li>Cine</li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  while (lista.firstElementChild !== null) {\n    lista.removeChild(lista.firstElementChild);\n  }\n  console.log(lista.childNodes.length);\n</script>",
       "options": [
@@ -368,7 +368,7 @@
     },
     {
       "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
-      "href": "../compatibilidad/",
+      "href": "../compatibilidad/#mejora-progresiva",
       "prompt": "La lista alternativa está activa. ¿Qué array obtiene el programa al comprobar la reserva?",
       "code": "<form id=\"reserva\">\n  <input hidden disabled name=\"periodo\" value=\"2026-W13\">\n  <select name=\"periodo\">\n    <option value=\"2026-W12\" selected>Semana 12</option>\n  </select>\n</form>\n<script>\n  const f = document.getElementById(\"reserva\");\n  console.log(new FormData(f).getAll(\"periodo\"));\n</script>",
       "options": [
@@ -382,21 +382,21 @@
     },
     {
       "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
-      "href": "../compatibilidad/",
-      "prompt": "El navegador conserva una semana con formato correcto. ¿Qué concluye la aplicación al consultar la oferta del centro?",
-      "code": "const ofrecidas = [\"2026-W12\", \"2026-W13\", \"2026-W15\"];\nfunction admite(valor) {\n  for (const semana of ofrecidas) {\n    if (semana === valor) return true;\n  }\n  return false;\n}\nconsole.log(admite(\"2026-W14\"));",
+      "href": "../compatibilidad/#una-prueba-sin-modificar-la-pagina",
+      "prompt": "La reserva ofrece un campo de semana y una lista alternativa. Si el navegador usa text y conserva tanto la semana válida como la imposible, ¿qué camino elegirá el programa?",
+      "code": "const prueba = document.createElement(\"input\");\nprueba.type = \"week\";\nprueba.value = \"2026-W12\";\nconst acepta = prueba.value === \"2026-W12\";\nprueba.value = \"2026-W54\";\nconst descarta = prueba.value === \"\";\nif (prueba.type === \"week\" && acepta && descarta) {\n  console.log(\"Campo semanal\");\n} else {\n  console.log(\"Lista de semanas\");\n}",
       "options": [
-        "true, porque la semana 14 existe.",
-        "true, porque 14 está entre 12 y 15.",
-        "undefined, porque no se encontró una coincidencia.",
-        "false, porque la semana 14 no figura en la oferta."
+        "Campo semanal, porque el atributo solicitado es week.",
+        "Campo semanal, porque se conserva la semana válida.",
+        "Ninguno, porque el campo debe insertarse antes de leer su valor.",
+        "Lista de semanas, porque el tipo efectivo es text y no se descarta la semana imposible."
       ],
       "answer": 3,
-      "explain": "El control puede admitir una semana real que el centro ha cerrado. La misma función debe comprobar la disponibilidad tanto si el valor procede del campo nativo como de la lista."
+      "explain": "La prueba se hace sin añadir controles a la página. En el caso descrito, acepta vale true y descarta vale false. El programa ofrece la lista. Si el campo reconoce week, acepta la semana válida y vacía la imposible, se usa el campo semanal."
     },
     {
       "topic": "6.8 Tres capas · RA6.h",
-      "href": "../tres-capas/",
+      "href": "../tres-capas/#css-expresar-el-aspecto-de-cada-estado",
       "prompt": "El equipo quiere que las tareas completadas aparezcan en negrita en vez de tachadas. El estado se actualiza correctamente. ¿Qué cambio mantiene la separación de capas?",
       "code": "// app.js\nfunction actualizar(fila, casilla) {\n  fila.classList.toggle(\"completada\", casilla.checked);\n}\n/* Regla actual de estilos.css\n.completada .nombre { text-decoration: line-through; }\n*/",
       "options": [
@@ -410,7 +410,7 @@
     },
     {
       "topic": "6.8 Tres capas · RA6.h",
-      "href": "../tres-capas/",
+      "href": "../tres-capas/#archivo-tareasappjs",
       "prompt": "Se ejecuta la actualización dos veces sin tocar la casilla. ¿Qué muestra la consola?",
       "code": "<ul><li id=\"tarea\"><input type=\"checkbox\" checked>Ensayo</li></ul>\n<script>\n  const fila = document.getElementById(\"tarea\");\n  const c = fila.querySelector(\"input\");\n  function actualizar() {\n    fila.classList.toggle(\"completada\", c.checked);\n  }\n  actualizar();\n  actualizar();\n  console.log(fila.classList.contains(\"completada\"));\n</script>",
       "options": [
@@ -424,7 +424,7 @@
     },
     {
       "topic": "6.8 Tres capas · RA6.h",
-      "href": "../tres-capas/",
+      "href": "../tres-capas/#experimento-retirar-una-capa-cada-vez",
       "prompt": "Si en una copia de la página se elimina todo el bloque script, ¿qué podrá hacer el alumno?",
       "code": "<details id=\"ayuda\">\n  <summary>Entrega</summary>\n  <p>Incluye los tres archivos.</p>\n</details>\n<p id=\"estado\"></p>\n<script>\n  const ayuda = document.getElementById(\"ayuda\");\n  const estado = document.getElementById(\"estado\");\n  ayuda.addEventListener(\"toggle\", function () {\n    estado.textContent = ayuda.open ? \"Abierta\" : \"Cerrada\";\n  });\n</script>",
       "options": [
@@ -438,17 +438,17 @@
     },
     {
       "topic": "6.8 Tres capas · RA6.h",
-      "href": "../tres-capas/",
-      "prompt": "El límite de talleres es de 90 minutos. Al cambiar únicamente la duración de Cine de 25 a 35 en el HTML, ¿qué mostrará este código con ambas casillas marcadas?",
-      "code": "<ul id=\"talleres\">\n  <li><input type=\"checkbox\" checked>Radio <span>30</span></li>\n  <li><input type=\"checkbox\" checked>Cine <span>35</span></li>\n</ul>\n<script>\n  let total = 0;\n  for (const fila of document.querySelectorAll(\"#talleres li\")) {\n    if (fila.querySelector(\"input\").checked) {\n      total += Number(fila.querySelector(\"span\").textContent);\n    }\n  }\n  console.log(total, 90 - total);\n</script>",
+      "href": "../tres-capas/#casos-que-debes-probar",
+      "prompt": "En el planificador se ha retirado solo el enlace a la hoja CSS. ¿Qué indica el resumen con ambos talleres marcados y qué ocurre con el aviso?",
+      "code": "<ul id=\"talleres\">\n  <li><input type=\"checkbox\" checked>Fotografía <span>60</span></li>\n  <li><input type=\"checkbox\" checked>Teatro <span>45</span></li>\n</ul>\n<p id=\"resumen\"></p>\n<script>\n  let total = 0;\n  for (const fila of document.querySelectorAll(\"#talleres li\")) {\n    if (fila.querySelector(\"input\").checked) {\n      total += Number(fila.querySelector(\"span\").textContent);\n    }\n  }\n  const resumen = document.getElementById(\"resumen\");\n  resumen.textContent = total + \" minutos\";\n  if (total > 90) {\n    resumen.textContent += \". Exceso de \" + (total - 90);\n    resumen.classList.add(\"exceso\");\n  }\n</script>",
       "options": [
-        "65 utilizados y 25 disponibles.",
-        "55 utilizados y 35 disponibles.",
-        "35 utilizados y 55 disponibles.",
-        "90 utilizados y 0 disponibles."
+        "Se leen 105 minutos y un exceso de 15. La clase se añade sin el estilo de la hoja retirada.",
+        "Se leen 105 minutos, pero la clase no puede añadirse sin CSS.",
+        "Se leen 90 minutos porque CSS impone el límite.",
+        "El resumen queda vacío porque querySelector necesita la hoja CSS."
       ],
       "answer": 0,
-      "explain": "El programa lee las duraciones del HTML y convierte el texto en números. Al cambiar Cine, el total pasa a 30 + 35 y el tiempo restante se recalcula sin editar el script."
+      "explain": "El HTML conserva las duraciones. JavaScript usa los selectores para leerlas, suma 60 y 45 y escribe el exceso de 15. La clase existe en el DOM aunque falte la regla CSS que resaltaba el aviso."
     }
   ]
 }
