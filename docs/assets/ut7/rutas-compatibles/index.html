@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibilidad entre navegadores · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+
+#facts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+#facts span{background:#e2ebf6;padding:5px 9px;border-radius:20px;font-size:.84rem;font-weight:600}
+#question,#answer{background:white;border:1px solid #bdd0df;border-radius:9px;padding:10px;text-align:center;font-weight:650}
+#answer{background:#173651;color:white}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.routes b{background:#e1eaf4;color:#415971;border-radius:8px;display:grid;place-items:center;min-height:51px;text-align:center;padding:3px}
+.routes .chosen{background:#00695d;color:white}
+svg{display:block;width:100%;height:44px}
+path{fill:none;stroke:#afc3d6;stroke-width:2.5;vector-effect:non-scaling-stroke}
+path.chosen{stroke:#007569;stroke-width:4}
+@media(prefers-reduced-motion:no-preference){path.moving{stroke-dasharray:1;animation:draw 1.4s ease both} @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+#code{background:#e4ecf7;color:#163651;display:block;margin-top:12px;padding:10px;border-radius:8px;font:500 .9rem/1.45 monospace;overflow-wrap:anywhere}
+article{min-height:126px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:156px}#code{font-size:.8rem;min-height:60px}#facts span{font-size:.76rem;padding:4px 7px}.routes b{font-size:.82rem}svg{height:36px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · El parte del patio</strong>
+<select id="mode" aria-label="Situación de la consulta">
+<option value="normal">Ambas API disponibles</option>
+<option value="force">Forzar XHR</option>
+<option value="xhr">Sin Fetch</option>
+<option value="fetch">Solo Fetch</option>
+<option value="link">Sin Fetch ni XHR</option>
+<option value="nojs">JavaScript desactivado</option>
+<option value="missing">Archivo inexistente</option>
+<option value="offline">Sin conexión</option>
+</select></header>
+<div id="facts"><span></span><span></span><span></span></div>
+<div id="question">¿Qué camino elegirá la página?</div>
+<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+<path pathLength="1" d="M150 0V10Q150 20 138 20H61Q49 20 49 32V44"/>
+<path pathLength="1" d="M150 0V44"/>
+<path pathLength="1" d="M150 0V10Q150 20 162 20H239Q251 20 251 32V44"/>
+</svg>
+<div class="routes"><b>Fetch</b><b>XHR</b><b>Enlace HTML</b></div>
+<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+<path pathLength="1" d="M49 0V10Q49 20 61 20H138Q150 20 150 32V44"/>
+<path pathLength="1" d="M150 0V44"/>
+<path pathLength="1" d="M251 0V10Q251 20 239 20H162Q150 20 150 32V44"/>
+</svg>
+<div id="answer">Esperando la prueba</div>
+<code id="code"></code>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() { return 5; }
+function render() {
+  const m = mode.value;
+  const js = m !== "nojs";
+  const f = js && !["xhr","link"].includes(m);
+  const x = js && !["fetch","link"].includes(m);
+  const force = m === "force";
+  const route = f && !force ? 0 : x ? 1 : 2;
+  const direct = route === 2;
+  const name = ["Fetch","XHR","Enlace HTML"][route];
+  const missing = m === "missing", offline = m === "offline";
+  const facts = ["JS " + (js ? "activo" : "inactivo"), "Fetch " + (!js ? "—" : f ? "sí" : "no"), "XHR " + (!js ? "—" : x ? "sí" : "no")];
+  document.querySelectorAll("#facts span").forEach((el,i)=>el.textContent=facts[i]);
+  get("question").textContent = phase === 0 ? "¿Qué camino elegirá la página?" : !js ? "Solo se utiliza el HTML" : force ? "Prueba con XHR forzado" : "Selección automática";
+  document.querySelectorAll(".routes b").forEach((el,i)=>el.classList.toggle("chosen",phase>=3 && i===route));
+  document.querySelectorAll("path").forEach((el,i)=>{
+    const at = i<3 ? 3 : 4;
+    el.classList.toggle("chosen",phase>=at && i%3===route);
+    el.classList.toggle("moving",phase===at && i%3===route);
+  });
+  const result = missing ? "HTTP 404" : offline ? "No se pudo leer el parte" : "Patio cubierto";
+  get("answer").textContent = phase<3 ? "Esperando la prueba" : phase===3 ? name : phase===4 ? (direct ? "Se abre el archivo" : "Consultando…") : result;
+  const captions = [
+    ["// Elige un caso", "Predice el resultado", "Cada opción simula una situación. Avanza paso a paso. Observa si el problema aparece al elegir la herramienta o después de enviar la petición."],
+    ['<a href="patio.txt">Leer el parte</a>', "Preparar el HTML", "El enlace existe desde el principio. Permite abrir el archivo aunque el script no se ejecute."],
+    [js ? 'typeof window.fetch === "function"' : "// No se ejecuta app.js", "Comprobar capacidades", !js ? "La página no puede comprobar las API. El enlace sigue disponible." : !f && !x ? "El programa no encuentra ninguna de las dos API. Mantiene ocultos los controles." : force ? "Las dos API están disponibles. La casilla permite probar XHR a propósito." : f ? "Fetch está disponible. Si no se fuerza XHR se elegirá Fetch." : "Falta Fetch. El programa comprueba si puede usar XMLHttpRequest."],
+    [direct ? 'href="patio.txt"' : route===0 ? "usarFetch = true" : "usarFetch = false", "Elegir " + name, direct ? "El usuario puede seguir el enlace. Es una navegación a otro documento." : force ? "XHR se ha elegido por la casilla de prueba. Esto no indica que falte Fetch." : route===0 ? "Se usará Fetch al pulsar Consultar. Se prepara una sola consulta." : "Se usará XHR porque está disponible y no hay Fetch."],
+    [direct ? "// El usuario pulsa el enlace" : route===0 ? 'await fetch("patio.txt")' : "x.send();", "Consultar el archivo", direct ? "El navegador pide el archivo al seguir el enlace. Suponemos que hay conexión y que el archivo existe." : "Se intenta obtener patio.txt. Conocer las API del navegador no permite predecir si el servidor contestará."],
+    [direct ? "// Documento de texto" : missing ? "r.status === 404" : offline ? "catch (error) { /* avisar */ }" : route===0 ? "await r.text()" : "x.responseText", result, missing ? "Fetch funciona y ha recibido una respuesta. Revisa la ruta. Cambiar a XHR no recupera un archivo ausente." : offline ? "La solicitud falla antes de recibir respuesta. No hay un estado HTTP. Recupera la conexión antes de reintentar." : direct ? "Se lee el parte en otro documento. El usuario puede volver con el botón Atrás del navegador." : "Se actualiza el párrafo de la página. El mismo archivo proporciona el mismo texto con ambas API."]
+  ];
+  const [code,title,description] = captions[phase];
+  get("code").textContent = code;
+  const finished = phase === end();
+  get("title").textContent = (phase ? phase + " · " : "") + title;
+  get("message").textContent = description;
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  document.getAnimations().forEach(a=>a.finish());
+  phase++;
+  remaining = 3900;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    document.getAnimations().forEach(a=>a.pause());
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { document.getAnimations().filter(a=>a.playState==='paused').forEach(a=>a.play()); render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+render();
+</script>
+</body>
+</html>
