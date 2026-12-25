@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del clic al aviso · Simulación de una petición HTTP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f48;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,22px)}
+header,nav,.map,.steps{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+input,button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:42px}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.6;cursor:default}
+.map{margin:18px auto 12px;text-align:center;font-size:.9rem;font-weight:600}
+svg{display:block;width:54px;margin:auto;color:#154c79;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.road{flex:1;position:relative;height:84px;font:600 .85rem/1.3 system-ui}
+.track{height:42px;position:relative;color:#516779}
+.track:before{content:"";position:absolute;top:26px;left:0;right:0;border-top:2px dashed currentColor}
+.track:after{content:"";position:absolute;top:22px;right:0;width:8px;height:8px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0}
+#back:after{left:0;transform:rotate(-135deg)}
+.track.active{color:#006753}
+.active:before{border-top-style:solid}
+.active i{position:absolute;top:20px;left:0;height:14px;width:14px;background:currentColor;border:2px solid white;box-shadow:0 0 0 1px currentColor;border-radius:50%;animation:trip 2.4s linear forwards}
+#back i{animation-direction:reverse}
+@keyframes trip{to{left:calc(100% - 14px)}}
+.paused .active i{animation-play-state:paused}
+.steps span{height:5px;border-radius:5px;flex:1;background:#cbd9e7}
+.steps .done{background:#007766}
+section{min-height:104px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+.draft{margin:0 0 14px;background:white;border:1px solid #c5d6e5;border-radius:10px;padding:12px}
+label{display:block;font-size:.89rem;font-weight:600}
+input{display:block;width:100%;margin:5px 0 10px;font-weight:400}
+#notice{color:#006753;font-weight:650}
+#notice.bad{color:#a3361c}
+@media(max-width:470px){body{font-size:14px}section{min-height:122px}.map{font-size:.78rem}.road{font-size:.75rem}button{padding:6px 4px}svg{width:42px}header{justify-content:center}.draft{padding:9px}}
+@media(prefers-reduced-motion:reduce){.active i{animation:none;left:48%}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación HTTP</strong>
+<select id="mode" aria-label="Respuesta del servidor"><option value="200">200 · Aviso disponible</option><option value="404">404 · Archivo ausente</option></select></header>
+<div class="map" aria-hidden="true">
+<div><svg viewBox="0 0 64 54"><rect x="4" y="4" width="56" height="41" rx="4"/><path d="M4 15h56M11 10h1m5 0h1m5 0h1M13 24h34M13 31h21M21 51h22M32 45v6"/></svg>Navegador</div>
+<div class="road">
+<div class="track" id="go">GET <span id="file">aviso.txt</span><i></i></div>
+<div class="track" id="back"><span id="status">Respuesta</span><i></i></div>
+</div>
+<div><svg viewBox="0 0 64 54"><rect x="8" y="4" width="48" height="19" rx="4"/><rect x="8" y="30" width="48" height="19" rx="4"/><path d="M15 13h12M15 39h12M32 23v7"/><circle cx="47" cy="13" r="2"/><circle cx="47" cy="39" r="2"/></svg>Servidor</div>
+</div>
+<div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<section aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></section>
+<div class="draft">
+<label>Tu borrador <input id="note" autocomplete="off" placeholder="Escribe durante la espera…"></label>
+<p id="notice"></p>
+</div>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const play = byId("play"), mode = byId("mode"), step = byId("step");
+let phase = 0, running = false, timer, start, remaining = 2400;
+function render() {
+  const ok = mode.value === "200";
+  const file = ok ? "aviso.txt" : "ausente.txt";
+  const captions = [
+    ["¿Qué ocurre al consultar?", "Elige un resultado. Pulsa Iniciar para ver la secuencia o Paso a paso para avanzar a tu ritmo."],
+    ["1 de 4 · Petición", "El navegador pide " + file + ". La función consultar llega a await y queda en espera."],
+    ["2 de 4 · Espera", "El servidor busca el archivo. Prueba a escribir en el borrador mientras la función espera."],
+    ["3 de 4 · Respuesta", ok ? "Llega HTTP 200. La función continúa y espera a que se lea el texto del aviso." : "Llega HTTP 404. El servidor ha contestado. Como respuesta.ok es false, el ejemplo lanza un error."],
+    ["4 de 4 · Actualización", ok ? "JavaScript muestra el texto recibido. El borrador se conserva y ya puedes repetir la consulta." : "El bloque catch muestra el fallo. Elige 200 y vuelve a consultar. Tu borrador sigue aquí."]
+  ];
+  byId("file").textContent = file;
+  byId("status").textContent = phase >= 3 ? "HTTP " + mode.value : "Respuesta";
+  byId("go").classList.toggle("active", phase === 1);
+  byId("back").classList.toggle("active", phase === 3);
+  document.body.classList.toggle("paused", !running);
+  document.querySelectorAll(".steps span").forEach((el,i) => el.classList.toggle("done",i < phase));
+  byId("title").textContent = captions[phase][0];
+  byId("message").textContent = captions[phase][1];
+  byId("notice").textContent = phase === 0 ? "Sin consultar" : phase < 4 ? "Consultando…" : ok ? "Sala 2 disponible hasta las 18:00." : "No se pudo leer el aviso. Vuelve a intentarlo.";
+  byId("notice").classList.toggle("bad", phase === 4 && !ok);
+  mode.disabled = phase > 0 && phase < 4;
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : phase === 4 ? "Repetir" : "Continuar";
+  step.disabled = phase === 4;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  phase++;
+  remaining = phase === 2 ? 4800 : 2400;
+  if (phase === 4) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.onclick = () => {
+  if (running) {
+    clearTimeout(timer);
+    remaining = Math.max(0,remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === 4) phase = 0;
+    if (!phase) advance();
+    else { render(); schedule(); }
+  }
+};
+step.onclick = () => { clearTimeout(timer); running = false; advance(); };
+byId("reset").onclick = reset;
+mode.onchange = reset;
+render();
+</script>
+</body>
+</html>
