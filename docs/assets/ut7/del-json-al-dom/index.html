@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del JSON al DOM · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+
+.path{margin:12px 0;display:grid;gap:12px}
+section{position:relative;background:white;border-radius:10px;border:1px solid #c5d6e5;padding:9px 12px}
+section+section:before{content:"↓";position:absolute;top:-18px;left:48%;background:#f3f7fc;line-height:20px;font-weight:bold;color:#1b6382;padding:0 6px}
+h2{font-size:.89rem;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+small{font-size:.8rem;color:#48647b;font-weight:500}
+ul{list-style:none;padding:0;margin:0;display:flex;gap:8px;align-items:center;min-height:34px}
+li{background:#e2eefc;color:#154c79;flex:1;padding:6px;border-radius:6px;font-size:.9rem;font-weight:600;text-align:center}
+ul:empty::after{content:attr(data-empty);font-size:.87rem;color:#536578}
+#block li,#list li{background:#d6f5eb;color:#005d55}
+#data .skip{color:#874100;background:#fff0ce;text-decoration:line-through}
+.active{outline:2px solid #08786d}
+#status{font-size:.9rem;font-weight:600;color:#005d55;margin:5px 0 0}
+#status.bad{color:#922f17}
+#code{background:#153853;color:white;display:block;padding:11px;border-radius:8px;font:500 .92rem/1.45 monospace;overflow-wrap:anywhere}
+article{min-height:126px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:145px}h2{font-size:.8rem}small{font-size:.74rem}section{padding:8px}li{font-size:.8rem;padding:6px 3px}ul{gap:4px}#code{min-height:60px;font-size:.8rem}#status{font-size:.83rem}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Del JSON al DOM</strong>
+<select id="mode" aria-label="Situación de los talleres">
+<option value="all">Todos los talleres</option>
+<option value="free">Solo con plazas</option>
+<option value="full">Filtro sin coincidencias</option>
+<option value="empty">Array vacío</option>
+<option value="error">Error HTTP 404</option>
+<option value="invalid">JSON mal formado</option>
+</select></header>
+<div class="path">
+<section><h2>Datos recibidos <small>talleres</small></h2><ul id="data" data-empty="Sin consultar"></ul></section>
+<section><h2>Fragmento temporal <small id="count">0 filas</small></h2><ul id="block" data-empty="Sin filas preparadas"></ul></section>
+<section><h2>Lista en pantalla <small id="visible">0 filas</small></h2><ul id="list" data-empty="Lista vacía"></ul><p id="status"></p></section>
+</div>
+<code id="code"></code>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() {
+  if (["error","invalid"].includes(mode.value)) return 2;
+  return mode.value === "empty" ? 3 : 5;
+}
+function addRow(parent,text,origin) {
+  const item = document.createElement("li");
+  item.textContent = text;
+  parent.append(item);
+  if (origin && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const box = item.getBoundingClientRect();
+    const offset = "translate(" + (origin.left - box.left) + "px," + (origin.top - box.top) + "px)";
+    item.animate([{transform:offset,opacity:0.35},{transform:"translate(0,0)",opacity:1}],{duration:680,easing:"ease-out"});
+  }
+}
+function draw() {
+  const data = get("data"), block = get("block"), list = get("list");
+  const empty = mode.value === "empty", bad = mode.value === "invalid", error = mode.value === "error";
+  const filter = mode.value === "free" || mode.value === "full";
+  const rows = [{nombre:"Radio",plazas:mode.value === "full" ? 0 : 2},{nombre:"Cine",plazas:0}];
+  const finished = phase === end();
+  let title = "¿Cuándo aparecen las filas?", code = "// Elige una consulta", message = "Avanza paso a paso. Compara los datos recibidos, las filas que se preparan fuera de la página y la lista que verá el usuario.";
+  let area = null;
+  if (phase <= 1) {
+    data.replaceChildren();block.replaceChildren();list.replaceChildren();
+    data.dataset.empty = phase ? "Esperando datos…" : "Sin consultar";
+    get("status").textContent = phase ? "Cargando talleres…" : "Pulsa Iniciar para consultar.";
+    get("status").className = "";
+    if (phase) {
+      area = list;
+      title = "Preparar la pantalla";
+      code = 'lista.replaceChildren();';
+      message = "Se retiran las filas anteriores y se inicia la petición. El mensaje de espera indica que la consulta sigue en curso.";
+    }
+  } else if (phase === 2) {
+    area = data;
+    if (bad || error) {
+      title = error ? "El archivo no aparece" : "El cuerpo no es JSON válido";
+      code = error ? 'if (!r.ok) throw new Error("HTTP " + r.status);' : "const talleres = await r.json();";
+      data.dataset.empty = error ? "HTTP 404" : "HTTP 200 · Error de lectura JSON";
+      get("status").textContent = "No se pudo cargar la lista. Reintenta.";
+      get("status").className = "bad";
+      message = error ? "La comprobación del estado lleva a catch antes de leer el cuerpo. Elige otra consulta para volver a intentarlo." : "El servidor ha respondido, pero json() falla. No hay un array que recorrer. Elige otra consulta para reintentar.";
+    } else {
+      title = "Obtener el array";
+      code = "const talleres = await r.json();";
+      data.dataset.empty = "[] · 0 talleres";
+      if (!empty) rows.forEach(t=>addRow(data,t.nombre+" · "+t.plazas+" plazas"));
+      message = empty ? "El servidor ha devuelto un array válido sin elementos. El bucle no tendrá ninguna vuelta." : "Ya hay dos objetos en memoria. Aún no se ha creado ninguna fila. " + (filter ? "El filtro solo admite talleres con plazas." : "Se mostrarán todos los talleres.");
+    }
+  } else if (!finished) {
+    const i = phase - 3, t = rows[i], source = data.children[i];
+    area = block;
+    if (filter && t.plazas === 0) {
+      source.classList.add("skip");
+      title = "Filtrar " + t.nombre;
+      code = "if (libres.checked && taller.plazas === 0) continue;";
+      message = "El filtro descarta este taller. El objeto sigue en el array. No se crea un li y el contador de filas no aumenta.";
+    } else {
+      title = "Preparar " + t.nombre;
+      code = "bloque.append(fila); total++;";
+      addRow(block,t.nombre+" · Plazas: "+t.plazas,source.getBoundingClientRect());
+      message = "Se crea un li con textContent y se añade al fragmento. El contador aumenta en uno. La lista de la página sigue vacía.";
+    }
+  } else {
+    area = list;
+    title = "Actualizar la lista";
+    code = "lista.append(bloque);";
+    const nodes = [...block.children];
+    const rects = nodes.map(li=>li.getBoundingClientRect());
+    const fragment = document.createDocumentFragment();
+    fragment.append(...nodes);
+    list.append(fragment);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      nodes.forEach((li,i)=>{
+        const dy = rects[i].top - li.getBoundingClientRect().top;
+        li.animate([{transform:"translateY("+dy+"px)"},{transform:"translateY(0)"}],{duration:680,easing:"ease-out"});
+      });
+    }
+    get("status").textContent = nodes.length ? "Talleres: " + nodes.length : "Sin resultados";
+    message = nodes.length ? "Los li pasan del fragmento a la lista. El fragmento queda vacío. El total cuenta talleres visibles, no plazas." : empty ? "La consulta funcionó. No había talleres en el array. Se muestra Sin resultados." : "Llegaron dos talleres, pero ninguno tenía plazas. El filtro dejó la lista vacía. La consulta funcionó.";
+  }
+  for(const [id,ul] of [["count",block],["visible",list]]) get(id).textContent = ul.children.length + (ul.children.length===1?" fila":" filas");
+  for(const ul of [data,block,list]) ul.parentElement.classList.toggle("active",ul===area);
+  get("code").textContent=code;
+  get("title").textContent=(phase ? phase+" · ":"")+title;
+  get("message").textContent=message;
+}
+function render() {
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : phase === end() ? "Repetir" : "Continuar";
+  step.disabled = phase === end();
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  document.getAnimations().forEach(a=>a.finish());
+  phase++;
+  draw();
+  remaining = 3900;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  draw();
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    document.getAnimations().forEach(a=>a.pause());
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { document.getAnimations().forEach(a=>a.play()); render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+draw();
+render();
+</script>
+</body>
+</html>
