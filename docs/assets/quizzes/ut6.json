@@ -1,0 +1,454 @@
+{
+  "unit": "UT6",
+  "title": "Autoevaluación de la UT6",
+  "questions": [
+    {
+      "topic": "6.1 El modelo DOM · RA6.a",
+      "href": "../modelo-dom/",
+      "prompt": "¿Qué dos valores aparecen en la consola al comparar el documento con su elemento raíz?",
+      "code": "const raiz = document.documentElement;\nconsole.log(window.document === document);\nconsole.log(raiz === document);",
+      "options": [
+        "true y true",
+        "true y false",
+        "false y true",
+        "false y false"
+      ],
+      "answer": 1,
+      "explain": "window.document y document se refieren al mismo documento. La referencia guardada en raiz corresponde al elemento html, que es hijo del documento."
+    },
+    {
+      "topic": "6.1 El modelo DOM · RA6.a",
+      "href": "../modelo-dom/",
+      "prompt": "En el tablón de la biblioteca, ¿cuántos nodos hijos directos y cuántos elementos hijos tiene el párrafo, en ese orden?",
+      "code": "<p id=\"sesion\">Lectura en <strong>Sala 2</strong>.</p>\n<script>\n  const p = document.getElementById(\"sesion\");\n  console.log(p.childNodes.length, p.children.length);\n</script>",
+      "options": [
+        "2 y 1",
+        "4 y 2",
+        "3 y 1",
+        "3 y 2"
+      ],
+      "answer": 2,
+      "explain": "El texto inicial, strong y el punto final son los tres hijos directos. Solo strong es un elemento. El texto «Sala 2» está un nivel más abajo."
+    },
+    {
+      "topic": "6.1 El modelo DOM · RA6.a",
+      "href": "../modelo-dom/",
+      "prompt": "¿Qué relación confirma el código entre estos dos elementos de la radio escolar?",
+      "code": "<section id=\"radio\">\n  <h2 id=\"titulo\">Recreo</h2>\n  <p id=\"lugar\">Estudio 1</p>\n</section>\n<script>\n  const a = document.getElementById(\"titulo\");\n  const b = document.getElementById(\"lugar\");\n  console.log(a.parentElement === b.parentElement);\n</script>",
+      "options": [
+        "Son hermanos porque comparten el mismo padre.",
+        "El título es padre del párrafo.",
+        "El párrafo es hijo del título por aparecer después.",
+        "Son el mismo elemento porque están en la misma sección."
+      ],
+      "answer": 0,
+      "explain": "Ambas propiedades apuntan a la misma sección. El salto de línea entre los elementos no cambia quién es su padre."
+    },
+    {
+      "topic": "6.1 El modelo DOM · RA6.a",
+      "href": "../modelo-dom/",
+      "prompt": "Se pulsa el botón una vez. ¿Qué texto muestra entonces la página y qué texto sigue escrito en el párrafo del archivo original?",
+      "code": "<p id=\"estado\">En espera</p>\n<button id=\"iniciar\">Emitir</button>\n<script>\n  const b = document.getElementById(\"iniciar\");\n  b.addEventListener(\"click\", function () {\n    document.getElementById(\"estado\").textContent = \"En directo\";\n  });\n</script>",
+      "options": [
+        "En espera en ambos.",
+        "En directo en ambos.",
+        "En espera en la página y En directo en el archivo.",
+        "En directo en la página y En espera en el archivo."
+      ],
+      "answer": 3,
+      "explain": "El manejador modifica el árbol en memoria. Al recargar el archivo se construye de nuevo el párrafo con su texto inicial."
+    },
+    {
+      "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
+      "href": "../objetos-propiedades/",
+      "prompt": "¿Qué muestra cada consulta del inspector de la cartelera?",
+      "code": "<p id=\"sala\">Sala 2</p>\n<script>\n  const sala = document.getElementById(\"sala\");\n  console.log(sala.nodeValue);\n  console.log(sala.firstChild.nodeValue);\n</script>",
+      "options": [
+        "Sala 2 y null",
+        "null y null",
+        "null y Sala 2",
+        "P y Sala 2"
+      ],
+      "answer": 2,
+      "explain": "El párrafo es un elemento y su nodeValue vale null. Su primer hijo es un nodo de texto cuyo valor es «Sala 2»."
+    },
+    {
+      "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
+      "href": "../objetos-propiedades/",
+      "prompt": "Una nota interna no aparece en pantalla. ¿Qué valores obtiene el programa?",
+      "code": "<div id=\"nota\"><!--Revisar el marco--></div>\n<script>\n  const nota = document.getElementById(\"nota\");\n  console.log(nota.hasChildNodes(), nota.children.length);\n  console.log(nota.firstChild.nodeType === Node.COMMENT_NODE);\n</script>",
+      "options": [
+        "true, 0 y true",
+        "false, 0 y true",
+        "true, 1 y false",
+        "false, 1 y false"
+      ],
+      "answer": 0,
+      "explain": "El comentario es un hijo y tiene tipo COMMENT_NODE. La colección children solo incluye elementos, así que está vacía."
+    },
+    {
+      "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
+      "href": "../objetos-propiedades/",
+      "prompt": "¿Qué valor tiene la variable «primero» al final y por qué?",
+      "code": "<p id=\"premio\"></p>\n<script>\n  const p = document.getElementById(\"premio\");\n  let primero = \"Sin hijos\";\n  if (p.hasChildNodes()) {\n    primero = p.firstChild.nodeName;\n  }\n  console.log(primero);\n</script>",
+      "options": [
+        "P, porque es el nombre del párrafo.",
+        "Sin hijos, porque el método devuelve false.",
+        "#text, porque toda etiqueta contiene texto.",
+        "Se produce un error al consultar nodeName."
+      ],
+      "answer": 1,
+      "explain": "No hay ni siquiera un espacio entre las etiquetas. hasChildNodes() devuelve false y evita consultar una propiedad de null."
+    },
+    {
+      "topic": "6.2 Objetos, propiedades y métodos · RA6.b",
+      "href": "../objetos-propiedades/",
+      "prompt": "¿Qué pareja describe correctamente al elemento html?",
+      "code": "const html = document.documentElement;\nconsole.log(html.parentNode === document);\nconsole.log(html.parentElement);",
+      "options": [
+        "false y null",
+        "true y body",
+        "false y head",
+        "true y null"
+      ],
+      "answer": 3,
+      "explain": "El padre de html es el documento. parentNode lo devuelve, pero parentElement solo devuelve un padre de tipo elemento."
+    },
+    {
+      "topic": "6.3 Acceso al documento · RA6.c",
+      "href": "../acceso-documento/",
+      "prompt": "¿Qué recuentos se obtienen al consultar la agenda completa y después solo la de hoy?",
+      "code": "<ul id=\"hoy\">\n  <li class=\"libre\">Radio</li>\n  <li>Cine</li>\n</ul>\n<ul><li class=\"libre\">Teatro</li></ul>\n<script>\n  const hoy = document.getElementById(\"hoy\");\n  console.log(document.querySelectorAll(\"li.libre\").length);\n  console.log(hoy.querySelectorAll(\"li.libre\").length);\n</script>",
+      "options": [
+        "1 y 1",
+        "2 y 2",
+        "1 y 2",
+        "2 y 1"
+      ],
+      "answer": 3,
+      "explain": "La primera consulta abarca las dos listas. Al partir de hoy, el único elemento que cumple el selector es Radio."
+    },
+    {
+      "topic": "6.3 Acceso al documento · RA6.c",
+      "href": "../acceso-documento/",
+      "prompt": "¿Qué ocurre con las dos colecciones al retirar la clase libre?",
+      "code": "<ul id=\"lista\">\n  <li class=\"libre\">Radio</li>\n  <li class=\"libre\">Cine</li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  const a = lista.getElementsByClassName(\"libre\");\n  const b = lista.querySelectorAll(\".libre\");\n  b[0].classList.remove(\"libre\");\n  console.log(a.length, b.length);\n</script>",
+      "options": [
+        "1 y 1",
+        "1 y 2",
+        "2 y 1",
+        "2 y 2"
+      ],
+      "answer": 1,
+      "explain": "La colección a se actualiza al quitar la clase. La lista estática b conserva las dos referencias de la consulta inicial."
+    },
+    {
+      "topic": "6.3 Acceso al documento · RA6.c",
+      "href": "../acceso-documento/",
+      "prompt": "¿Cuántas plazas suma el buscador y qué pasaría si se quitase Number de la expresión?",
+      "code": "<ul id=\"turno\">\n  <li data-plazas-libres=\"2\">Radio</li>\n  <li data-plazas-libres=\"5\">Robótica</li>\n</ul>\n<script>\n  let total = 0;\n  for (const fila of document.querySelectorAll(\"#turno li\")) {\n    total += Number(fila.dataset.plazasLibres);\n  }\n  console.log(total);\n</script>",
+      "options": [
+        "7 en ambos casos.",
+        "25 y después 7.",
+        "7 y después la cadena \"025\".",
+        "7 y después la cadena \"25\"."
+      ],
+      "answer": 2,
+      "explain": "dataset devuelve cadenas. Con Number se suman 2 y 5. Sin la conversión, el cero inicial se concatena primero con \"2\" y luego con \"5\"."
+    },
+    {
+      "topic": "6.3 Acceso al documento · RA6.c",
+      "href": "../acceso-documento/",
+      "prompt": "Con esta sangría, ¿qué nombres de nodo se imprimen al buscar el primer hijo?",
+      "code": "<ul id=\"cine\">\n  <li>Sesión de tarde</li>\n</ul>\n<script>\n  const cine = document.getElementById(\"cine\");\n  console.log(cine.firstChild.nodeName);\n  console.log(cine.firstElementChild.nodeName);\n</script>",
+      "options": [
+        "#text y LI",
+        "LI y LI",
+        "UL y LI",
+        "#text y #text"
+      ],
+      "answer": 0,
+      "explain": "Tras la apertura de ul hay un salto de línea y espacios. firstChild devuelve ese texto. firstElementChild lo omite y llega al li."
+    },
+    {
+      "topic": "6.4 Crear y modificar elementos · RA6.d",
+      "href": "../crear-modificar/",
+      "prompt": "Al revisar un equipo, ¿cuántas filas quedan en cada lista y se conserva la referencia original?",
+      "code": "<ul id=\"cola\"><li>Portátil</li></ul>\n<ul id=\"hechas\"></ul>\n<script>\n  const a = document.getElementById(\"cola\");\n  const b = document.getElementById(\"hechas\");\n  const fila = a.firstElementChild;\n  b.append(fila);\n  console.log(a.children.length, b.children.length);\n  console.log(b.firstElementChild === fila);\n</script>",
+      "options": [
+        "1, 1 y false",
+        "0, 1 y true",
+        "0, 1 y false",
+        "1, 0 y true"
+      ],
+      "answer": 1,
+      "explain": "append mueve el nodo que ya existía. La cola pierde una fila, la otra lista la recibe y ambas referencias identifican el mismo objeto."
+    },
+    {
+      "topic": "6.4 Crear y modificar elementos · RA6.d",
+      "href": "../crear-modificar/",
+      "prompt": "¿En qué orden quedan las secciones de la radio?",
+      "code": "<ol id=\"cola\"><li>Noticias</li><li>Cine</li></ol>\n<script>\n  const cola = document.getElementById(\"cola\");\n  const aviso = document.createElement(\"li\");\n  aviso.textContent = \"Aviso\";\n  cola.insertBefore(aviso, cola.lastElementChild);\n</script>",
+      "options": [
+        "Aviso, Noticias, Cine",
+        "Noticias, Cine, Aviso",
+        "Aviso, Cine",
+        "Noticias, Aviso, Cine"
+      ],
+      "answer": 3,
+      "explain": "La referencia es Cine, el último elemento. insertBefore coloca la fila justo delante de Cine y conserva las dos filas originales."
+    },
+    {
+      "topic": "6.4 Crear y modificar elementos · RA6.d",
+      "href": "../crear-modificar/",
+      "prompt": "¿Qué queda en el fragmento y en la lista después de insertar el bloque?",
+      "code": "<ul id=\"destino\"><li>UT4</li></ul>\n<script>\n  const lista = document.getElementById(\"destino\");\n  const bloque = document.createDocumentFragment();\n  for (const nombre of [\"UT5\", \"UT6\"]) {\n    const fila = document.createElement(\"li\");\n    fila.textContent = nombre;\n    bloque.append(fila);\n  }\n  lista.append(bloque);\n  console.log(bloque.children.length, lista.children.length);\n</script>",
+      "options": [
+        "0 y 3",
+        "2 y 3",
+        "0 y 2",
+        "2 y 1"
+      ],
+      "answer": 0,
+      "explain": "Los dos elementos pasan del fragmento al destino. El fragmento queda vacío y la lista conserva también la fila de UT4."
+    },
+    {
+      "topic": "6.4 Crear y modificar elementos · RA6.d",
+      "href": "../crear-modificar/",
+      "prompt": "¿Qué verá el usuario y cuántos elementos hijos tendrá el párrafo?",
+      "code": "<p id=\"estado\"><strong>Pendiente</strong></p>\n<script>\n  const p = document.getElementById(\"estado\");\n  p.textContent = \"<b>Revisado</b>\";\n  console.log(p.children.length);\n</script>",
+      "options": [
+        "Revisado en negrita y 1 hijo elemento.",
+        "Pendiente seguido de Revisado y 2 hijos elemento.",
+        "El texto literal <b>Revisado</b> y 0 hijos elemento.",
+        "Revisado sin etiquetas y 1 hijo elemento."
+      ],
+      "answer": 2,
+      "explain": "Al asignar textContent se sustituyen los hijos por texto literal. El elemento strong desaparece y no se crea un elemento b."
+    },
+    {
+      "topic": "6.5 Eventos del modelo · RA6.e",
+      "href": "../eventos-dom/",
+      "prompt": "Este script se ejecuta en head, antes de leer el único h1 del body. ¿Qué muestra la consola al llegar DOMContentLoaded?",
+      "code": "const inicial = document.getElementById(\"titulo\");\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  const ahora = document.getElementById(\"titulo\");\n  console.log(inicial === null, ahora === null);\n});\n// El cuerpo contiene <h1 id=\"titulo\">Aula</h1>",
+      "options": [
+        "false false",
+        "true true",
+        "true false",
+        "false true"
+      ],
+      "answer": 2,
+      "explain": "La primera búsqueda da null. Cuando el árbol está listo, la segunda encuentra el título. El resultado guardado en inicial no cambia por sí solo."
+    },
+    {
+      "topic": "6.5 Eventos del modelo · RA6.e",
+      "href": "../eventos-dom/",
+      "prompt": "Se pulsa directamente sobre las letras del span. ¿Qué pareja se imprime?",
+      "code": "<ul id=\"lista\">\n  <li><button><span>Atender</span></button></li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  lista.addEventListener(\"click\", function (e) {\n    console.log(e.target.nodeName, e.currentTarget.nodeName);\n  });\n</script>",
+      "options": [
+        "BUTTON UL",
+        "SPAN BUTTON",
+        "LI UL",
+        "SPAN UL"
+      ],
+      "answer": 3,
+      "explain": "El clic se origina en el span y sube por el botón y la fila. currentTarget es el ul donde se registró este manejador."
+    },
+    {
+      "topic": "6.5 Eventos del modelo · RA6.e",
+      "href": "../eventos-dom/",
+      "prompt": "El botón se crea después de registrar el manejador. ¿Qué ocurre al pulsarlo una vez?",
+      "code": "<div id=\"panel\"></div>\n<script>\n  const panel = document.getElementById(\"panel\");\n  panel.addEventListener(\"click\", function (e) {\n    const b = e.target.closest(\"button\");\n    if (b) console.log(b.dataset.accion);\n  });\n  const boton = document.createElement(\"button\");\n  boton.dataset.accion = \"sumar\";\n  boton.textContent = \"Votar\";\n  panel.append(boton);\n</script>",
+      "options": [
+        "Se imprime Votar.",
+        "Se imprime sumar.",
+        "No se imprime nada porque el botón se creó después.",
+        "Se imprime undefined porque el panel no tiene data-accion."
+      ],
+      "answer": 1,
+      "explain": "El evento llega al panel por burbujeo. closest comienza en el propio botón y dataset.accion lee el valor de data-accion."
+    },
+    {
+      "topic": "6.5 Eventos del modelo · RA6.e",
+      "href": "../eventos-dom/",
+      "prompt": "Tras abrir esta página se pulsa un único botón. ¿Qué valor queda en votos después del clic?",
+      "code": "<div id=\"panel\"><button>Sumar</button></div>\n<script>\n  const panel = document.getElementById(\"panel\");\n  let votos = 0;\n  function preparar() {\n    panel.addEventListener(\"click\", function () {\n      votos++;\n    });\n  }\n  preparar();\n  preparar();\n</script>",
+      "options": [
+        "2, porque cada llamada registra una función distinta.",
+        "1, porque el nombre del evento se repite.",
+        "0, porque el botón no tiene manejador propio.",
+        "4, porque cada manejador se ejecuta al registrarlo y al pulsar."
+      ],
+      "answer": 0,
+      "explain": "Cada ejecución de preparar crea otra función anónima. Ambas reciben el mismo clic. Para sumar una sola vez registra el manejador una vez."
+    },
+    {
+      "topic": "6.6 Diferencias entre navegadores · RA6.f",
+      "href": "../diferencias-navegadores/",
+      "prompt": "Sin reglas CSS adicionales, ¿qué textos devuelve este párrafo visible en dos navegadores que aplican hidden?",
+      "code": "<p id=\"aviso\">Aula 2<span hidden> interna</span></p>\n<script>\n  const p = document.getElementById(\"aviso\");\n  console.log(p.textContent);\n  console.log(p.innerText);\n</script>",
+      "options": [
+        "Aula 2 en ambas líneas.",
+        "Aula 2 interna en ambas líneas.",
+        "Aula 2 y después Aula 2 interna.",
+        "Aula 2 interna y después Aula 2."
+      ],
+      "answer": 3,
+      "explain": "textContent reúne el texto de los descendientes. En el párrafo visible, innerText omite el span oculto. Si ambos navegadores hacen lo mismo, la diferencia está entre propiedades."
+    },
+    {
+      "topic": "6.6 Diferencias entre navegadores · RA6.f",
+      "href": "../diferencias-navegadores/",
+      "prompt": "La casilla aparece marcada. El usuario la desmarca una vez. ¿Qué resultado debe anotar para comparar los dos navegadores?",
+      "code": "<input id=\"activo\" type=\"checkbox\" checked>\n<script>\n  const c = document.getElementById(\"activo\");\n  c.addEventListener(\"change\", function () {\n    console.log(c.hasAttribute(\"checked\"), c.checked);\n  });\n</script>",
+      "options": [
+        "true false",
+        "false false",
+        "false true",
+        "true true"
+      ],
+      "answer": 0,
+      "explain": "El atributo checked sigue presente y describe el estado predeterminado. La propiedad checked refleja la selección actual. Compara la misma propiedad en ambos navegadores."
+    },
+    {
+      "topic": "6.6 Diferencias entre navegadores · RA6.f",
+      "href": "../diferencias-navegadores/",
+      "prompt": "En A se imprime week, week y una cadena vacía. En B se imprime week, text y 2026-W54. ¿Qué conclusión permiten los datos?",
+      "code": "<input id=\"semana\" type=\"week\" required>\n<script>\n  const campo = document.getElementById(\"semana\");\n  campo.value = \"2026-W54\";\n  console.log(campo.getAttribute(\"type\"));\n  console.log(campo.type);\n  console.log(campo.value);\n</script>",
+      "options": [
+        "En B el atributo del archivo ha cambiado a text.",
+        "Los controles validan igual y solo cambia su aspecto.",
+        "B trata el campo como texto y conserva una semana imposible.",
+        "A conserva la cadena porque el atributo es week."
+      ],
+      "answer": 2,
+      "explain": "Ambos reciben el mismo atributo. A descarta la semana 54 y B conserva el texto. En B, required por sí solo no detecta que la semana sea imposible."
+    },
+    {
+      "topic": "6.6 Diferencias entre navegadores · RA6.f",
+      "href": "../diferencias-navegadores/",
+      "prompt": "Con el mismo navegador se prueba este fragmento en dos documentos HTML idénticos salvo por el doctype. En el primero se obtiene CSS1Compat y false. En el segundo, BackCompat y true. ¿Qué se ha comprobado?",
+      "code": "<div class=\"Aula\">Taller</div>\n<script>\n  console.log(document.compatMode);\n  console.log(document.querySelector(\".aula\") !== null);\n</script>",
+      "options": [
+        "Que se están utilizando motores de navegador distintos.",
+        "Que el modo del documento influye al comparar las clases Aula y aula.",
+        "Que document.querySelector solo funciona con doctype.",
+        "Que el script ha cambiado el atributo class."
+      ],
+      "answer": 1,
+      "explain": "Al quitar el doctype se entra en modo quirks en este ejemplo. La búsqueda de clase deja de distinguir esas mayúsculas. Se ha cambiado el documento dentro de un mismo navegador."
+    },
+    {
+      "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
+      "href": "../compatibilidad/",
+      "prompt": "En el laboratorio está disponible replaceChildren y se ha marcado la casilla de prueba. ¿Qué camino se elige?",
+      "code": "<ul id=\"lista\"><li>Cámara</li></ul>\n<input id=\"forzar\" type=\"checkbox\" checked>\n<script>\n  const lista = document.getElementById(\"lista\");\n  const forzar = document.getElementById(\"forzar\");\n  const disponible = typeof lista.replaceChildren === \"function\";\n  if (disponible && !forzar.checked) {\n    console.log(\"replaceChildren\");\n  } else {\n    console.log(\"removeChild\");\n  }\n</script>",
+      "options": [
+        "removeChild, porque se ha pedido probar la alternativa.",
+        "replaceChildren, porque el método existe.",
+        "Ambos caminos porque la casilla está marcada.",
+        "Ninguno, porque typeof ejecuta el método."
+      ],
+      "answer": 0,
+      "explain": "La primera condición es verdadera y la segunda es falsa. El programa elige la alternativa de forma voluntaria. Eso no demuestra que falte el método."
+    },
+    {
+      "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
+      "href": "../compatibilidad/",
+      "prompt": "¿Por qué esta alternativa no consigue dejar la lista sin nodos, aunque desaparezcan sus dos elementos?",
+      "code": "<ul id=\"lista\">\n  <li>Radio</li>\n  <li>Cine</li>\n</ul>\n<script>\n  const lista = document.getElementById(\"lista\");\n  while (lista.firstElementChild !== null) {\n    lista.removeChild(lista.firstElementChild);\n  }\n  console.log(lista.childNodes.length);\n</script>",
+      "options": [
+        "El bucle elimina el ul completo.",
+        "removeChild solo elimina el primer li.",
+        "Quedan tres textos de sangría. Para vaciar todo se debe usar firstChild en ambos lugares.",
+        "La propiedad childNodes conserva una copia estática de los cinco nodos."
+      ],
+      "answer": 2,
+      "explain": "Al desaparecer los dos li quedan los tres textos de separación. Consultar y retirar firstChild hasta obtener null reproduce el vaciado completo de replaceChildren()."
+    },
+    {
+      "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
+      "href": "../compatibilidad/",
+      "prompt": "La lista alternativa está activa. ¿Qué array obtiene el programa al comprobar la reserva?",
+      "code": "<form id=\"reserva\">\n  <input hidden disabled name=\"periodo\" value=\"2026-W13\">\n  <select name=\"periodo\">\n    <option value=\"2026-W12\" selected>Semana 12</option>\n  </select>\n</form>\n<script>\n  const f = document.getElementById(\"reserva\");\n  console.log(new FormData(f).getAll(\"periodo\"));\n</script>",
+      "options": [
+        "[\"2026-W13\", \"2026-W12\"]",
+        "[\"2026-W12\"]",
+        "[\"2026-W13\"]",
+        "[]"
+      ],
+      "answer": 1,
+      "explain": "El input desactivado se excluye de FormData. Si solo se ocultase con hidden y siguiera habilitado, aportaría también su valor."
+    },
+    {
+      "topic": "6.7 Compatibilidad entre navegadores · RA6.g",
+      "href": "../compatibilidad/",
+      "prompt": "El navegador conserva una semana con formato correcto. ¿Qué concluye la aplicación al consultar la oferta del centro?",
+      "code": "const ofrecidas = [\"2026-W12\", \"2026-W13\", \"2026-W15\"];\nfunction admite(valor) {\n  for (const semana of ofrecidas) {\n    if (semana === valor) return true;\n  }\n  return false;\n}\nconsole.log(admite(\"2026-W14\"));",
+      "options": [
+        "true, porque la semana 14 existe.",
+        "true, porque 14 está entre 12 y 15.",
+        "undefined, porque no se encontró una coincidencia.",
+        "false, porque la semana 14 no figura en la oferta."
+      ],
+      "answer": 3,
+      "explain": "El control puede admitir una semana real que el centro ha cerrado. La misma función debe comprobar la disponibilidad tanto si el valor procede del campo nativo como de la lista."
+    },
+    {
+      "topic": "6.8 Tres capas · RA6.h",
+      "href": "../tres-capas/",
+      "prompt": "El equipo quiere que las tareas completadas aparezcan en negrita en vez de tachadas. El estado se actualiza correctamente. ¿Qué cambio mantiene la separación de capas?",
+      "code": "// app.js\nfunction actualizar(fila, casilla) {\n  fila.classList.toggle(\"completada\", casilla.checked);\n}\n/* Regla actual de estilos.css\n.completada .nombre { text-decoration: line-through; }\n*/",
+      "options": [
+        "Asignar fontWeight desde actualizar.",
+        "Añadir style a cada nombre de tarea.",
+        "Sustituir el contenido de la regla CSS por font-weight: bold.",
+        "Cambiar completada por negrita solo en el script."
+      ],
+      "answer": 2,
+      "explain": "La clase ya comunica el estado. Sustituir la declaración de la regla en estilos.css modifica el aspecto sin tocar el HTML ni la lógica."
+    },
+    {
+      "topic": "6.8 Tres capas · RA6.h",
+      "href": "../tres-capas/",
+      "prompt": "Se ejecuta la actualización dos veces sin tocar la casilla. ¿Qué muestra la consola?",
+      "code": "<ul><li id=\"tarea\"><input type=\"checkbox\" checked>Ensayo</li></ul>\n<script>\n  const fila = document.getElementById(\"tarea\");\n  const c = fila.querySelector(\"input\");\n  function actualizar() {\n    fila.classList.toggle(\"completada\", c.checked);\n  }\n  actualizar();\n  actualizar();\n  console.log(fila.classList.contains(\"completada\"));\n</script>",
+      "options": [
+        "false, porque toggle siempre invierte la clase.",
+        "true, porque el segundo argumento fuerza el estado de la clase.",
+        "false, porque la casilla pierde su marca al leerla.",
+        "undefined, porque contains solo se aplica al documento."
+      ],
+      "answer": 1,
+      "explain": "checked sigue siendo true en ambas llamadas. Con segundo argumento, toggle deja puesta la clase cuando ese argumento es verdadero."
+    },
+    {
+      "topic": "6.8 Tres capas · RA6.h",
+      "href": "../tres-capas/",
+      "prompt": "Si en una copia de la página se elimina todo el bloque script, ¿qué podrá hacer el alumno?",
+      "code": "<details id=\"ayuda\">\n  <summary>Entrega</summary>\n  <p>Incluye los tres archivos.</p>\n</details>\n<p id=\"estado\"></p>\n<script>\n  const ayuda = document.getElementById(\"ayuda\");\n  const estado = document.getElementById(\"estado\");\n  ayuda.addEventListener(\"toggle\", function () {\n    estado.textContent = ayuda.open ? \"Abierta\" : \"Cerrada\";\n  });\n</script>",
+      "options": [
+        "Podrá abrir la ayuda y se actualizará el estado.",
+        "Solo verá el título, sin poder desplegar el contenido.",
+        "Desaparecerá también la hoja de estilos.",
+        "Podrá abrir la ayuda, pero el párrafo de estado seguirá vacío."
+      ],
+      "answer": 3,
+      "explain": "El control details se abre con el comportamiento propio del HTML. El script proporciona el mensaje adicional y la hoja de estilos se enlaza por separado."
+    },
+    {
+      "topic": "6.8 Tres capas · RA6.h",
+      "href": "../tres-capas/",
+      "prompt": "El límite de talleres es de 90 minutos. Al cambiar únicamente la duración de Cine de 25 a 35 en el HTML, ¿qué mostrará este código con ambas casillas marcadas?",
+      "code": "<ul id=\"talleres\">\n  <li><input type=\"checkbox\" checked>Radio <span>30</span></li>\n  <li><input type=\"checkbox\" checked>Cine <span>35</span></li>\n</ul>\n<script>\n  let total = 0;\n  for (const fila of document.querySelectorAll(\"#talleres li\")) {\n    if (fila.querySelector(\"input\").checked) {\n      total += Number(fila.querySelector(\"span\").textContent);\n    }\n  }\n  console.log(total, 90 - total);\n</script>",
+      "options": [
+        "65 utilizados y 25 disponibles.",
+        "55 utilizados y 35 disponibles.",
+        "35 utilizados y 55 disponibles.",
+        "90 utilizados y 0 disponibles."
+      ],
+      "answer": 0,
+      "explain": "El programa lee las duraciones del HTML y convierte el texto en números. Al cambiar Cine, el total pasa a 30 + 35 y el tiempo restante se recalcula sin editar el script."
+    }
+  ]
+}

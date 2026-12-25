@@ -30,6 +30,7 @@ Consulta el [enunciado oficial del RA6 y sus criterios de evaluación](ra6.md).
 | [6.6 Diferencias entre navegadores](diferencias-navegadores.md) | Histórico (IE) y diferencias actuales |
 | [6.7 Compatibilidad](compatibilidad.md) | Detección de características, no *user-agent* |
 | [6.8 Tres capas](tres-capas.md) | Contenido, aspecto y comportamiento |
+| [Autoevaluación](autoevaluacion.md) | 32 preguntas con código JavaScript, cuatro por apartado, con corrección comentada |
 
 ## Criterios de evaluación (RA6)
 

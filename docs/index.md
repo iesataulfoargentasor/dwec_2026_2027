@@ -94,6 +94,7 @@ JavaScript del navegador aplicado al **[RA6](ut6/ra6.md)**: recorrer y modificar
 - [6.6 Diferencias entre navegadores](ut6/diferencias-navegadores.md)
 - [6.7 Compatibilidad](ut6/compatibilidad.md)
 - [6.8 Tres capas](ut6/tres-capas.md)
+- [Autoevaluación de la UT6](ut6/autoevaluacion.md)
 
 ## Cómo navegar
 
