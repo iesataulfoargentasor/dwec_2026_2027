@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Axios a la vista con Vue · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+
+.path{display:grid;gap:14px;margin:14px 0}
+section{position:relative;background:white;border-radius:10px;border:1px solid #c5d6e5;padding:9px 12px}
+section+section:before{content:"↓";position:absolute;top:-18px;left:48%;background:#f3f7fc;line-height:20px;font-weight:bold;color:#1b6382;padding:0 6px}
+h2{font-size:.92rem;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+small{font-size:.8rem;color:#48647b;font-weight:500}
+.active{outline:2px solid #007669}
+.bad{outline-color:#a13c22}
+.flow{display:flex;gap:7px;align-items:center;min-height:33px;flex-wrap:wrap}
+.flow span{padding:6px 9px;border-radius:6px;background:#e4edf9;font-size:.9rem;font-weight:600;flex:auto;text-align:center}
+#view span{background:#d7f4e9;color:#005947}
+#view:empty:after{content:"Sin filas";font-size:.86rem;color:#47627a}
+#status{font-size:.91rem;font-weight:650;margin-bottom:4px}
+#code{background:#153853;color:white;display:block;padding:10px;border-radius:8px;font:500 .92rem/1.45 monospace;overflow-wrap:anywhere}
+article{min-height:127px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@keyframes arrive{from{transform:translateY(-21px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes travel{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+.active .flow span{animation:arrive .65s ease both}
+.active .flow span+span{animation-delay:.2s}
+.active:after{content:"";position:absolute;bottom:0;left:3%;height:4px;background:#007669;width:94%;transform-origin:left;animation:travel 1.4s ease both}
+.bad:after{background:#a13c22}
+}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:149px}h2{font-size:.82rem}small{font-size:.75rem}section{padding:8px}.flow span{font-size:.8rem;padding:6px 3px}.flow{gap:4px}#code{min-height:60px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Agenda de talleres</strong>
+<select id="mode" aria-label="Situación de la consulta">
+<option value="filter">Consultar y filtrar</option>
+<option value="all">Todos los talleres</option>
+<option value="empty">Array vacío</option>
+<option value="format">Datos inesperados</option>
+<option value="404">Archivo ausente</option>
+<option value="offline">Sin conexión</option>
+</select></header>
+<div class="path">
+<section><h2>Axios · HTTP <small id="count"></small></h2><div class="flow" id="http"></div></section>
+<section><h2>Vue · Estado <small id="busy"></small></h2><div class="flow" id="state"></div></section>
+<section><h2>Vista · DOM <small id="button"></small></h2>
+<p id="status"></p><div class="flow" id="view"></div></section>
+</div>
+<code id="code"></code>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() { return mode.value === "filter" ? 6 : 5; }
+function row(id, ...texts) {
+  const box=get(id);
+  if(box.dataset.items===JSON.stringify(texts))return;
+  box.dataset.items=JSON.stringify(texts);
+  box.replaceChildren();
+  for(const text of texts){
+    const tag=document.createElement("span");
+    tag.textContent=text;
+    box.append(tag);
+  }
+}
+function draw(){
+  const m=mode.value;
+  const bad=["format","404","offline"].includes(m);
+  const empty=m==="empty";
+  const loaded=!bad&&!empty;
+  const busy=phase>0&&phase<4;
+  const filter=phase===6;
+  const n=phase>=4&&loaded?2:0;
+  const info={format:"200 · r.data es un objeto",empty:"200 · r.data = []","404":"HTTP 404",offline:"Sin respuesta",all:"200 · r.data contiene dos talleres",filter:"200 · r.data contiene dos talleres"};
+  const result={format:"Formato inesperado",empty:"Sin talleres","404":"HTTP 404",offline:"No se pudo consultar la agenda",all:"Agenda disponible",filter:"Agenda disponible"};
+  const steps=[
+    ["// Elige un caso", "¿Quién hace cada tarea?", "Sigue la petición, los datos en memoria y las filas visibles. Fíjate en el número de peticiones cuando actives el filtro."],
+    ["this.ocupado = true;", "Clic en Consultar", "Vue ejecuta cargar(). Al cambiar el estado, el botón se desactiva y aparece el mensaje de espera."],
+    ['const r = await axios.get("talleres.json");', "Axios pide el archivo", "Se ha iniciado una petición GET. El método espera la respuesta. Todavía no hay talleres en la aplicación."],
+    [m==="404"?"error.response.status":m==="offline"?"catch (error)":"r.data", "Examinar el resultado", m==="404"?"Axios rechaza la promesa por el estado HTTP 404. El código consulta error.response.status.":m==="offline"?"No hay respuesta accesible. El método pasa a catch.":m==="format"?"La respuesta tiene estado 200, pero contiene un objeto suelto. El programa espera un array.":empty?"El servidor devuelve un array válido sin elementos.":"Axios entrega los objetos en r.data. Recibirlos no crea filas en la página."],
+    [bad?"this.ocupado = false;":"this.talleres = r.data;", "Actualizar el estado", bad?"El código conserva el array vacío y prepara el mensaje de error. finally vuelve a poner ocupado a false.":"El método guarda el array y prepara el mensaje. finally libera el botón. Separamos este instante del siguiente para observar el cambio."],
+    ['<li v-for="t in visibles" :key="t.id">', "Vue actualiza la vista", loaded?"Vue representa una fila por taller y reactiva el botón. Axios no crea los elementos HTML.":empty?"Se muestra Sin talleres y la lista queda vacía. La consulta sí ha funcionado.":"El mensaje indica el fallo, no hay filas antiguas y ya se puede reintentar."],
+    ['v-model="soloLibres"', "Filtrar sin consultar", "La casilla cambia soloLibres. Vue recalcula visibles y retira Cine de la vista. Los dos talleres siguen en memoria y solo hubo un GET."]
+  ];
+  get("count").textContent=phase<2?"0 peticiones":"1 petición";
+  row("http",phase<2?"Sin enviar":phase===2?"GET talleres.json →":info[m]);
+  get("busy").textContent="ocupado: "+busy;
+  row("state","talleres: "+n,"soloLibres: "+filter);
+  get("button").textContent=phase>0&&phase<5?"Botón inactivo":"Botón activo";
+  get("status").textContent=phase===0?"Pulsa Consultar":phase<5?"Cargando…":result[m];
+  row("view",...(phase<5||!loaded?[]:filter?["Radio · 2 plazas"]:["Radio · 2 plazas","Cine · 0 plazas"]));
+  const active=[-1,1,0,0,1,2,2][phase];
+  document.querySelectorAll("section").forEach((el,i)=>{
+    el.className=i===active?(bad&&phase>=3?"active bad":"active"):"";
+  });
+  const [code,title,description]=steps[phase];
+  get("code").textContent=code;
+  get("title").textContent=(phase?phase+" · ":"")+title;
+  get("message").textContent=description;
+}
+function render(){
+  const finished=phase===end();
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  document.getAnimations().forEach(a=>a.finish());
+  phase++;
+  draw();
+  remaining = 3900;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  draw();
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    document.getAnimations().forEach(a=>a.pause());
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { document.getAnimations().filter(a=>a.playState==='paused').forEach(a=>a.play()); render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+draw();
+render();
+</script>
+</body>
+</html>
