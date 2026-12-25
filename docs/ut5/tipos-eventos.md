@@ -8,271 +8,419 @@ tags:
 
 # 5.2. Tipos de eventos
 
-En el [apartado 5.1](modelo-eventos.md) está el modelo: registrar un manejador con `addEventListener`, leer el objeto `event` y dejar que el aviso suba por el árbol. Aquí cambia la pregunta. El criterio **c)** pide **distinguir el tipo**: de dónde sale el aviso y qué dato trae.
+En el [apartado 5.1](modelo-eventos.md) aprendiste a registrar manejadores. Ahora toca decidir **qué suceso interesa escuchar**. Imagina que escribes «Sol» en un campo, mueves el cursor con una flecha y pegas « de mayo». Has pulsado una flecha sin cambiar el texto y has añadido varias letras con un solo pegado. ¿Qué evento usarías para mantener actualizada una vista previa?
 
-El temario los agrupa en cuatro orígenes:
+Este apartado trabaja especialmente el criterio **c)** del [RA5](ra5.md), distinguir los tipos de eventos. También practicarás cómo elegir y registrar manejadores (**b** y **d**) y cómo probar y documentar el resultado (**h**).
 
-| Grupo | Sale de… | Ejemplos |
-| --- | --- | --- |
-| Ratón | El puntero | `click`, `mouseover`, `mousemove` |
-| Teclado | Una tecla | `keydown`, `keyup` |
-| Documento, ventana y controles | La página, `window` o un campo | `DOMContentLoaded`, `load`, `input`, `change`, `submit` |
-| Cambios en el DOM | Un script que modifica el árbol | `MutationObserver` |
+| Qué quieres detectar | Dónde escuchar | Tipo de evento | Dato útil |
+| --- | --- | --- | --- |
+| Alguien activa un botón | En el botón | `click` | `event.currentTarget.id` |
+| El puntero se mueve sobre una zona | En la zona | `mousemove` | `event.clientX` y `event.clientY` |
+| Alguien pulsa Intro | En el campo que tiene el foco | `keydown` | `event.key` |
+| El usuario modifica el texto | En el campo | `input` | `campo.value` |
+| El usuario confirma un cambio | En el control | `change` | El valor del control |
+| Termina la lectura del HTML | En `document` | `DOMContentLoaded` | `event.type` |
 
-El atributo HTML sigue siendo `on` + tipo (`onclick`, `onkeydown`). En el script el tipo va sin `on`: `"click"`, `"keydown"`. El `<script>` sigue al final del `<body>`, como en el 5.1.
+`event.type` indica el nombre del aviso. Para escuchar un clic escribimos `"click"` en JavaScript. El atributo HTML equivalente es `onclick`. En todos los ejemplos usaremos `addEventListener` y localizaremos los elementos con `document.getElementById`.
 
-`event.type` confirma el nombre. El resto de propiedades depende del grupo: un clic trae coordenadas; una tecla trae `event.key`; un campo trae el texto en `value`.
+!!! tip "Cómo probar los ejemplos"
+    Cada bloque HTML de teoría es independiente. Pégalo dentro del `body` de una página vacía y sitúa el script después de los elementos que utiliza. Abre la consola con ++f12++ y recarga antes de cada prueba. Para el caso resuelto tienes un documento HTML completo.
 
 ## 5.2.1. Eventos del ratón
 
-Se producen con el puntero: ratón, trackpad o, en muchos móviles, el primer toque.
+Para elegir un evento conviene distinguir entre **activar** un control, **pulsar** un botón del ratón y **desplazar** el puntero. Los tres gestos pueden ocurrir en el mismo sitio y producir avisos diferentes.
 
 | Evento | Atributo HTML | Cuándo ocurre |
 | --- | --- | --- |
-| `click` | `onclick` | Se pulsa y se suelta el botón principal sobre el elemento |
-| `dblclick` | `ondblclick` | Doble clic |
-| `mousedown` | `onmousedown` | Se pulsa un botón, antes de soltarlo |
-| `mouseup` | `onmouseup` | Se suelta el botón |
-| `mouseover` | `onmouseover` | El puntero entra en el elemento |
-| `mouseout` | `onmouseout` | El puntero sale del elemento |
-| `mousemove` | `onmousemove` | El puntero se mueve dentro del elemento |
+| `mousedown` | `onmousedown` | Se presiona un botón del ratón. |
+| `mouseup` | `onmouseup` | Se suelta un botón del ratón. |
+| `click` | `onclick` | Se activa el elemento. En un botón también puede proceder del teclado o de un toque. |
+| `dblclick` | `ondblclick` | Se reconoce un doble clic, después de los dos avisos `click`. |
+| `mouseenter` | `onmouseenter` | El puntero entra en la zona del elemento. |
+| `mouseleave` | `onmouseleave` | El puntero sale de la zona del elemento. |
+| `mouseover` | `onmouseover` | El puntero entra en un elemento. El aviso puede subir a sus antepasados. |
+| `mouseout` | `onmouseout` | El puntero sale de un elemento. El aviso puede subir a sus antepasados. |
+| `mousemove` | `onmousemove` | El puntero se desplaza sobre el elemento. |
 
-Un `click` es la pareja `mousedown` + `mouseup` sobre el mismo elemento. Si pulsas dentro y sueltas fuera, hay `mousedown` y no hay `click`.
+### Una acción puede producir varios avisos
 
-`style.backgroundColor` es el mismo mecanismo de la UT3. Aquí solo cambia el color para ver el evento:
+Prueba este botón con el ratón. Después dale el foco con el tabulador y actívalo con Intro o con la barra espaciadora.
 
 ```html
-<div id="lienzo">Pasa el puntero y haz clic</div>
+<button type="button" id="aviso">Dar aviso</button>
+<p id="ultimo">Todavía no hay avisos.</p>
 
 <script>
-  const zona = document.querySelector("#lienzo");
+  const boton = document.getElementById("aviso");
+  const ultimo = document.getElementById("ultimo");
 
-  zona.addEventListener("click", () => {
-    console.log("Clic");
+  function mostrar(event) {
+    console.log(event.type);
+    ultimo.textContent = "Último evento: " + event.type;
+  }
+
+  boton.addEventListener("mousedown", mostrar);
+  boton.addEventListener("mouseup", mostrar);
+  boton.addEventListener("click", mostrar);
+  boton.addEventListener("dblclick", mostrar);
+</script>
+```
+
+| Prueba | Qué verás en la consola con estos cuatro registros |
+| --- | --- |
+| Pulsar y soltar el botón principal sobre «Dar aviso» | `mousedown`, `mouseup`, `click`. |
+| Hacer doble clic sin desplazar el ratón | Dos secuencias como la anterior y, al final, `dblclick`. |
+| Activar el botón enfocado con el teclado | `click`, sin necesidad de pulsar el ratón. |
+
+El párrafo conserva solo el último mensaje porque cada asignación sustituye el texto anterior. La consola permite reconstruir la secuencia completa.
+
+Si presionas sobre un elemento y sueltas sobre otro, el clic puede dirigirse a un antepasado común. Para contar activaciones de un botón registra una vez `click` en ese botón. Si sumaras también en `mousedown`, una pulsación normal con el ratón contaría dos veces.
+
+### Dónde está el puntero
+
+| Propiedad | Interpretación |
+| --- | --- |
+| `clientX`, `clientY` | Posición horizontal y vertical en píxeles respecto a la esquina superior izquierda del área visible de la página. |
+| `button` | En `mousedown` o `mouseup` identifica el botón que cambió de estado. Los valores habituales son `0` para el principal, `1` para el central y `2` para el secundario. |
+
+```html
+<div id="zona">Mueve el ratón por aquí y pasa sobre <strong>esta palabra</strong>.</div>
+<p id="posicion">Fuera de la zona</p>
+
+<script>
+  const zona = document.getElementById("zona");
+  const posicion = document.getElementById("posicion");
+
+  zona.addEventListener("mouseenter", function () {
+    console.log("Entrada en la zona");
   });
 
-  zona.addEventListener("mouseover", () => {
-    zona.style.backgroundColor = "crimson";
+  zona.addEventListener("mousemove", function (event) {
+    posicion.textContent = "X: " + event.clientX + ", Y: " + event.clientY;
   });
 
-  zona.addEventListener("mouseout", () => {
-    zona.style.backgroundColor = "";
+  zona.addEventListener("mousedown", function (event) {
+    console.log("Botón:", event.button);
+  });
+
+  zona.addEventListener("mouseleave", function () {
+    posicion.textContent = "Fuera de la zona";
   });
 </script>
 ```
 
-Al entrar, el fondo pasa a carmesí. Al salir, vuelve al color de la hoja. Cada clic escribe `Clic` en la consola.
+Entra por el texto normal y desplázate hasta la palabra en negrita sin salir del `div`. `mouseenter` se ejecuta una sola vez. Sustituye `mouseenter` por `mouseover`, recarga y repite. Ahora el mensaje puede aparecer de nuevo porque el `strong` recibe su propio `mouseover` y este sube hasta la zona. La misma distinción se aplica a `mouseleave` y `mouseout`.
 
-### Dónde está el puntero
+`mousemove` se produce con mucha frecuencia. Por eso actualizamos un único párrafo y evitamos llenar la consola de coordenadas.
 
-Un clic es un `MouseEvent`. Además de `type`, `target` y `currentTarget`, trae la posición y qué botón fue:
-
-| Propiedad | Qué es |
-| --- | --- |
-| `clientX`, `clientY` | Píxeles desde la esquina superior izquierda de la ventana |
-| `button` | `0` principal, `1` rueda, `2` secundario |
-
-```javascript
-zona.addEventListener("click", (event) => {
-  console.log(event.clientX, event.clientY, "botón", event.button);
-});
-```
-
-`mousemove` se dispara muchas veces por segundo mientras el puntero se mueve. Sirve para una coordenada en pantalla. No sirve para un cálculo pesado: la página se entrecorta.
-
-!!! info "Pantallas táctiles"
-    Con el dedo o el lápiz, la API pensada para eso es `pointerdown`, `pointerup` y `pointermove`. En las prácticas de DWEC bastan `click` y los eventos de esta tabla: cubren el criterio **c)**.
+!!! info "Ratón, teclado y móvil"
+    Un dedo sobre la pantalla no permite contar con el mismo paso del puntero que un ratón. Para acciones importantes utiliza un botón visible y escucha `click`. Así también podrá activarse desde el teclado.
 
 ## 5.2.2. Eventos del teclado
 
-El aviso lo produce una tecla, normalmente con el foco en un campo o en la página.
+El **foco** indica qué elemento está preparado para recibir la entrada del teclado. Pulsa dentro de un campo o llega a él con Tab. Mueve luego el ratón fuera del campo sin hacer clic. ¿Dónde sigue apareciendo lo que escribes?
 
 | Evento | Atributo HTML | Cuándo ocurre |
 | --- | --- | --- |
-| `keydown` | `onkeydown` | Se pulsa una tecla. Si se mantiene, el aviso se repite |
-| `keyup` | `onkeyup` | Se suelta la tecla |
-| `keypress` | `onkeypress` | Obsoleto. No lo uses |
+| `keydown` | `onkeydown` | Al presionar una tecla. Algunas teclas generan repeticiones si las mantienes pulsadas. |
+| `keyup` | `onkeyup` | Al soltar la tecla. Si el foco ha cambiado, puede recibirlo otro elemento. |
+| `keypress` | `onkeypress` | Aparece en ejemplos antiguos. Está obsoleto. |
 
-La tecla se lee en **`event.key`**. Es una cadena:
-
-| Pulso | `event.key` |
-| --- | --- |
-| Letra a | `"a"` (o `"A"` si Mayús está pulsado) |
-| Intro | `"Enter"` |
-| Escape | `"Escape"` |
-| Flecha izquierda | `"ArrowLeft"` |
-
-`value` es el texto del campo, el mismo dato que ya leíste en un `<select>` en la UT3.
+`event.key` es una cadena. Respeta las mayúsculas de nombres como `"Enter"`, `"Escape"` y `"ArrowLeft"`. Para las letras, el resultado depende de la distribución del teclado y de modificadores como Mayús. Evita las propiedades obsoletas `keyCode` y `which`.
 
 ```html
 <label for="busqueda">Buscar</label>
 <input id="busqueda" type="text">
-<p id="eco"></p>
+<p id="eco">Pulsa Intro para mostrar la búsqueda.</p>
 
 <script>
-  const campo = document.querySelector("#busqueda");
-  const eco = document.querySelector("#eco");
+  const campo = document.getElementById("busqueda");
+  const eco = document.getElementById("eco");
 
-  campo.addEventListener("keydown", (event) => {
-    console.log(event.key);
+  function observarTecla(event) {
+    console.log(event.type, event.key, campo.value);
+  }
 
-    if (event.key === "Enter") {
+  campo.addEventListener("keydown", observarTecla);
+  campo.addEventListener("keyup", observarTecla);
+
+  campo.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.repeat) {
       eco.textContent = "Buscar: " + campo.value;
     }
   });
 </script>
 ```
 
-Cada tecla escribe su nombre en la consola. Intro, además, copia el texto del campo al párrafo. Intro también llega a `keydown`: no es un caso aparte.
+Empieza con el campo vacío. Pulsa y suelta la letra `a`. En un teclado físico habitual, `keydown` muestra la tecla cuando el campo aún está vacío y `keyup` muestra el campo con `a`. Pulsa la flecha izquierda. Verás `ArrowLeft`, pero el texto seguirá siendo `a`.
 
-`keydown` avisa de **cualquier** tecla, incluidas Mayús, Ctrl y las flechas. `keyCode` y `which` son números antiguos de la misma tecla: están obsoletos. Lee `event.key`.
+Pulsa Intro. El párrafo mostrará `Buscar: a`. `event.repeat` vale `true` en los avisos de repetición de una tecla mantenida. La condición `!event.repeat` permite atender solo la pulsación inicial.
+
+**Elegir el evento.** Para detectar una tecla concreta, consulta `event.key`. Para conocer el texto después de cada edición del usuario, escucha `input`. Un pegado desde el menú contextual también puede cambiar el campo sin que se pulse ninguna tecla.
 
 ## 5.2.3. Eventos de documento, ventana y controles {: #eventos-de-documento-y-ventana }
 
-No salen del puntero ni de una tecla. Salen de la página, de la ventana o de un control de formulario.
+Una misma acción puede producir eventos de grupos distintos. Al escribir una letra en un campo pueden llegar avisos de teclado y un aviso de edición. Otras acciones, como terminar de cargar un recurso, ocurren sin intervención del usuario.
 
-| Evento | Atributo HTML | Cuándo ocurre |
+| Evento | Dónde escucharlo | Qué indica |
 | --- | --- | --- |
-| `DOMContentLoaded` | — | El HTML ya está leído. No espera a las imágenes |
-| `load` | `onload` | En `window`: la página completa, imágenes incluidas. En un `<img>`: esa imagen ya cargó |
-| `error` | `onerror` | Falló la carga de un recurso, por ejemplo una imagen |
-| `resize` | `onresize` | Cambia el tamaño de la ventana |
-| `scroll` | `onscroll` | Se mueve el scroll de la página o de un elemento |
-| `focus` | `onfocus` | El elemento recibe el foco (clic o tabulador) |
-| `blur` | `onblur` | El elemento pierde el foco |
-| `input` | `oninput` | El valor del control cambia: cada tecla, un pegado, un dictado |
-| `change` | `onchange` | El valor cambió y el control pierde el foco. En un `<select>`, al elegir la opción |
-| `select` | `onselect` | Se selecciona texto dentro de un campo |
-| `submit` | `onsubmit` | Se envía el formulario |
-| `reset` | `onreset` | Se restablecen los valores iniciales del formulario |
-| `abort` | `onabort` | Se interrumpe la carga de un recurso. Hoy casi no se usa |
+| `DOMContentLoaded` | `document` | Se ha analizado el HTML y han terminado los scripts diferidos que debe esperar. |
+| `load` | `window` o una imagen | Finaliza la carga de la página o se carga esa imagen concreta. |
+| `error` | En una imagen, por ejemplo | Ha fallado la carga del recurso. |
+| `resize` | `window` | Ha cambiado el tamaño de la ventana. |
+| `scroll` | `document` o un elemento con desplazamiento | Ha cambiado la posición de desplazamiento. |
+| `focus` y `blur` | En el control | Recibe o pierde el foco. |
+| `input` | En el campo | El usuario ha cambiado el valor al escribir, borrar, pegar o dictar. |
+| `change` | En el control | El usuario confirma un cambio. El momento depende del tipo de control. |
+| `select` | En un campo de texto | Se selecciona parte de su texto. |
+| `submit` y `reset` | En el formulario | Se solicita su envío o el restablecimiento de los valores iniciales. |
+| `abort` | Por ejemplo, en un elemento de vídeo | La carga se interrumpe antes de terminar. |
 
-`resize` y `scroll` se repiten mientras dura el gesto, igual que `mousemove`. Un `console.log` dentro sirve para verlos una vez; dejarlo puesto llena la consola.
-
-`unload` (la página que se va) está restringido en los navegadores actuales. Para avisar antes de salir existe `beforeunload`, y el navegador decide el texto del diálogo. No hace falta usarlo en las prácticas.
+Los eventos `resize` y `scroll` pueden repetirse muchas veces durante un gesto. Para observarlos basta con mostrar información breve. Los avisos de salida de la página, como `beforeunload`, tienen restricciones y quedan fuera de estas prácticas.
 
 ### `DOMContentLoaded` y `load`
 
-Son dos momentos distintos. Con un `<script>` al final del `<body>` los elementos de arriba ya existen, así que para un botón no hace falta esperar. Hace falta cuando el script está en el `<head>`, o cuando quieres distinguir «el HTML está» de «las imágenes también».
+Coloca este bloque al final del `body` y recarga con la consola abierta.
 
-```javascript
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("HTML listo");
-});
+```html
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    console.log("1. HTML listo");
+  });
 
-window.addEventListener("load", () => {
-  console.log("Página e imágenes cargadas");
-});
+  window.addEventListener("load", function () {
+    console.log("2. Carga de la página terminada");
+  });
+
+  window.addEventListener("resize", function () {
+    console.log("Ancho visible:", window.innerWidth);
+  });
+</script>
 ```
 
-El orden en la consola es ese: primero `HTML listo`, después `Página e imágenes cargadas`. El segundo puede tardar si hay imágenes grandes.
+Primero se muestra el mensaje 1 y después el 2. `DOMContentLoaded` no espera por sí mismo a las imágenes. El evento `load` de la ventana espera a que termine la carga de recursos como las imágenes de carga normal, incluso si alguno falla. No garantiza que todas se hayan descargado correctamente. Cambia ahora el ancho de la ventana para obtener el tercer mensaje.
 
-Registra `DOMContentLoaded` en el script inicial. Si lo registras dentro de un clic, cuando la persona ya está usando la página, ese momento ya pasó y el manejador no se ejecuta.
+Un script situado después de un botón ya puede localizarlo. Si utilizas un archivo externo en el `head`, puedes cargarlo con `defer`. Registrar un manejador de `DOMContentLoaded` después de que ese aviso se haya producido no lo vuelve a ejecutar.
 
 ### `input` y `change`
 
-Los dos avisan de que un campo cambió. No avisan en el mismo instante.
+El siguiente ejemplo permite comparar cuatro avisos sin cambiar de campo. El botón «Continuar» sirve como siguiente destino al pulsar Tab.
 
 ```html
 <label for="nombre">Nombre</label>
 <input id="nombre" type="text">
+<button type="button">Continuar</button>
 
 <script>
-  const nombre = document.querySelector("#nombre");
+  const nombre = document.getElementById("nombre");
 
-  nombre.addEventListener("input", () => {
-    console.log("Mientras escribe:", nombre.value);
-  });
+  function registrar(event) {
+    console.log(event.type, "[" + nombre.value + "]");
+  }
 
-  nombre.addEventListener("change", () => {
-    console.log("Al salir del campo:", nombre.value);
-  });
+  nombre.addEventListener("focus", registrar);
+  nombre.addEventListener("input", registrar);
+  nombre.addEventListener("change", registrar);
+  nombre.addEventListener("blur", registrar);
 </script>
 ```
 
-Escribe tres letras y luego pulsa Tab o haz clic fuera del campo.
+Empieza con el campo vacío. Entra en él, escribe `Sol` letra a letra y pulsa Tab. Esta es la secuencia habitual en Edge con un teclado físico.
 
-- `input` escribe en la consola **en cada letra**.
-- `change` escribe **una vez**, al abandonar el campo, si el texto no es el que había al entrar.
+```text
+focus []
+input [S]
+input [So]
+input [Sol]
+change [Sol]
+blur [Sol]
+```
 
-En un `<select>`, `change` salta al elegir otra opción, sin esperar a que el control pierda el foco.
-
-`submit` y `reset` se escuchan en el `<form>`, no en el botón. Cancelar el envío con `preventDefault()` para validar es el apartado 5.5. Aquí basta reconocer el tipo.
+- Si vuelves a entrar y sales sin editar, verás `focus` y `blur`. El valor se mantiene y no hay otro `change`.
+- Si pegas una palabra completa de una vez, la edición puede generar un único `input`. Contar avisos `input` no sirve para contar letras.
+- En una casilla, `change` se produce al marcarla o desmarcarla. En una lista desplegable, cuando se confirma una opción distinta. Los controles se estudian en el [apartado 5.3](formularios.md).
+- Si el programa ejecuta `nombre.value = "Sol"`, esa asignación por sí sola no dispara `input` ni `change`. Si necesitas actualizar también la pantalla, llama a la función que la dibuja.
 
 ### Foco
 
-```javascript
-nombre.addEventListener("focus", () => {
-  nombre.style.backgroundColor = "lightyellow";
-});
+Pasar el puntero sobre un campo y situar en él el foco son acciones diferentes. Prueba a entrar con Tab sin mover el ratón. Después pasa el puntero por encima del botón sin pulsarlo. Mientras el campo conserve el foco, seguirá recibiendo el teclado.
 
-nombre.addEventListener("blur", () => {
-  nombre.style.backgroundColor = "";
-});
-```
-
-Al entrar en el campo el fondo cambia. Al salir, vuelve al de la hoja. Es el mismo par que `mouseover` / `mouseout`, aplicado al foco del teclado y del clic, no al simple paso del puntero.
+`focus` y `blur` no suben por burbuja. En estas prácticas registra cada manejador directamente en el campo. Los eventos `submit` y `reset` se escuchan en el formulario. La gestión del envío y la validación se trabajan en los [apartados 5.4](apariencia-comportamiento.md) y [5.5](validacion.md).
 
 ## 5.2.4. Cambios en el DOM
 
-El material de 2013 citaba `DOMSubtreeModified`, `DOMNodeInserted` y `DOMNodeRemoved`. Esos eventos están obsoletos. No se registran y no se piden en la práctica.
+¿Qué ocurre cuando un manejador escribe en un párrafo? En el ejemplo de búsqueda, `keydown` es el aviso que dispara la función. La asignación a `eco.textContent` es una **consecuencia** de esa función. Para mostrar el resultado basta con esa asignación.
 
-Lo que se usa es **`MutationObserver`**. Le pasas una función y el nodo que quieres vigilar. Cuando el árbol cambia, el navegador llama a la función con la lista de cambios. Cada cambio tiene:
+Si encuentras `DOMSubtreeModified`, `DOMNodeInserted` o `DOMNodeRemoved` en materiales antiguos, recuerda que son eventos obsoletos. El mecanismo actual para observar modificaciones de la estructura del documento se llama `MutationObserver`. Es un observador que se configura para vigilar ciertos cambios, no un tipo de evento que se pase a `addEventListener`.
 
-| Propiedad | Qué es |
-| --- | --- |
-| `type` | `"childList"` si entraron o salieron hijos; `"attributes"` si cambió un atributo |
-| `addedNodes` | Los nodos que se acaban de añadir. `length` dice cuántos |
-
-`createElement`, `textContent` y `append` son los de la UT3. El observador no crea el elemento: solo avisa de que alguien lo ha metido en el árbol.
-
-Opciones de `observe`, en el objeto que va en el segundo argumento:
-
-| Opción | Pide aviso cuando… |
-| --- | --- |
-| `childList: true` | Se añade o se quita un hijo directo |
-| `attributes: true` | Cambia un atributo (`class`, `style`, `hidden`…) |
-| `subtree: true` | El cambio está en un descendiente, no solo en el nodo vigilado |
-
-```html
-<ul id="tareas"></ul>
-<button type="button" id="anadir">Añadir</button>
-
-<script>
-  const lista = document.querySelector("#tareas");
-  const boton = document.querySelector("#anadir");
-
-  const observador = new MutationObserver((cambios) => {
-    for (const cambio of cambios) {
-      console.log(cambio.type, cambio.addedNodes.length, "nodos añadidos");
-    }
-  });
-
-  observador.observe(lista, { childList: true });
-
-  boton.addEventListener("click", () => {
-    const item = document.createElement("li");
-    item.textContent = "Nueva tarea";
-    lista.append(item);
-  });
-</script>
-```
-
-Cada clic en «Añadir» crea un `<li>`, lo cuelga de la lista y la consola escribe `childList 1 nodos añadidos`. Sin el `append`, el observador no dice nada: vigila el árbol, no el botón.
-
-`observador.disconnect()` deja de vigilar. Se llama cuando la lista ya no importa, para no seguir recibiendo avisos.
+En esta unidad basta con reconocer la diferencia. Para seguir lo que escribe el usuario en un campo se utiliza `input`. La creación, inserción y eliminación de elementos se estudian en la [UT6](../ut6/index.md).
 
 ## Cómo clasificarlos
 
-En un examen o en la defensa de la práctica se nombra el grupo, el evento y el método de escucha.
+| Si necesitas… | Elige… | Evita esta confusión |
+| --- | --- | --- |
+| Activar una acción con ratón o teclado | `click` en un botón | Escuchar también `mousedown` puede duplicar la acción. |
+| Saber si se ha pulsado Intro | `keydown` y `event.key` | `input` no indica qué tecla se ha pulsado. |
+| Actualizar una vista previa al pegar | `input` | El usuario puede pegar sin emplear el teclado. |
+| Detectar que se ha abandonado un campo | `blur` | `change` requiere un cambio confirmado. |
+| Detectar que se ha confirmado un valor distinto | `change` | El momento depende del control. |
+| Preparar la página tras leer el HTML | `DOMContentLoaded` | No hace falta esperar la carga de todas las imágenes. |
 
-| Si el suceso es… | Grupo | Evento que encaja | Escucha |
+## Caso práctico resuelto: rótulo de la radio escolar
+
+El equipo de radio del instituto quiere ensayar los títulos de sus programas. Mientras una persona escribe o pega el título, debe verlo en una **vista previa**. El rótulo que ve la audiencia solo cambia al pulsar Intro dentro del campo o al activar «Mostrar en antena».
+
+La simulación funciona en una sola página. No envía datos a Internet. Un título vacío o formado solo por espacios debe conservar el rótulo anterior. Un contador nos permitirá detectar si una misma acción se ha ejecutado dos veces.
+
+Guarda el archivo como `radio.html` y ábrelo en el navegador.
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Radio escolar</title>
+</head>
+<body>
+  <h1>Radio escolar</h1>
+  <label for="titulo">Título del programa</label>
+  <input id="titulo" type="text">
+  <button id="emitir" type="button">Mostrar en antena</button>
+  <p id="previa">Vista previa: sin título</p>
+  <p id="antena">En antena: música</p>
+  <p id="total">Emisiones: 0</p>
+  <p id="aviso"></p>
+
+  <script>
+    const titulo = document.getElementById("titulo");
+    const emitir = document.getElementById("emitir");
+    const previa = document.getElementById("previa");
+    const antena = document.getElementById("antena");
+    const total = document.getElementById("total");
+    const aviso = document.getElementById("aviso");
+    let emisiones = 0;
+
+    function mostrarVista() {
+      const texto = titulo.value.trim();
+      if (texto === "") {
+        previa.textContent = "Vista previa: sin título";
+      } else {
+        previa.textContent = "Vista previa: " + texto;
+      }
+      aviso.textContent = "";
+    }
+
+    function ponerEnAntena() {
+      const texto = titulo.value.trim();
+      if (texto === "") {
+        aviso.textContent = "Escribe un título.";
+        return;
+      }
+
+      emisiones++;
+      antena.textContent = "En antena: " + texto;
+      total.textContent = "Emisiones: " + emisiones;
+      aviso.textContent = "Rótulo actualizado.";
+    }
+
+    function comprobarTecla(event) {
+      // Intro actúa solo en el campo y una vez por pulsación.
+      if (event.key === "Enter" && !event.repeat) {
+        ponerEnAntena();
+      }
+    }
+
+    titulo.addEventListener("input", mostrarVista);
+    titulo.addEventListener("keydown", comprobarTecla);
+    emitir.addEventListener("click", ponerEnAntena);
+  </script>
+</body>
+</html>
+```
+
+### Lectura del resultado
+
+Realiza las pruebas en orden sin recargar. La tabla recoge el contenido que sigue a los rótulos «Vista previa» y «En antena».
+
+| Acción | Vista previa | En antena | Emisiones |
+| --- | --- | --- | ---: |
+| Abrir el archivo | sin título | música | 0 |
+| Escribir `Recreo` | Recreo | música | 0 |
+| Pulsar la flecha izquierda | Recreo | música | 0 |
+| Pulsar Intro en el campo | Recreo | Recreo | 1 |
+| Seleccionar todo el texto del campo y pegar `Noticias` | Noticias | Recreo | 1 |
+| Pulsar Tab para ir al botón | Noticias | Recreo | 1 |
+| Activar el botón con la barra espaciadora | Noticias | Noticias | 2 |
+| Sustituir el texto por tres espacios y hacer clic en el botón | sin título | Noticias | 2 |
+
+**¿Por qué la flecha no cambia la vista previa?** El campo recibe `keydown`, pero la flecha solo mueve el cursor. No modifica el valor y, por tanto, no hay una edición que mostrar.
+
+**¿Por qué no se emite al salir del campo?** El cambio de foco no es una orden de emisión. Si también registrásemos `ponerEnAntena` para `change`, al editar y pulsar el botón podríamos ejecutar la acción al confirmar el cambio y otra vez al hacer clic.
+
+**¿Cómo se evita duplicar el código?** El manejador de teclado llama a `ponerEnAntena()` cuando se cumple la condición. El botón registra esa misma función por su nombre. Al estar el manejador de teclado en el campo, al activar el botón con el teclado se utiliza solamente el `click` del botón.
+
+**¿Qué ocurre en la última prueba?** `trim()` devuelve una cadena sin los espacios de los extremos. Cuando queda vacía, aparece «Escribe un título.» y `return` termina la función antes de incrementar el contador o cambiar la emisión.
+
+## Ejercicio propuesto: marcador de nombres para el torneo del centro
+
+### Contexto
+
+Antes de empezar un partido, la persona encargada del marcador escribe el nombre de un equipo. Necesita ver el borrador mientras escribe, confirmar el nombre al abandonar el campo y poder descartar una edición con Escape. El marcador debe distinguir entre **lo que se está editando** y **el último nombre confirmado**.
+
+### Datos de partida
+
+Crea `torneo.html`. Coloca este fragmento dentro del `body` y guarda el programa en `torneo.js`, en la misma carpeta.
+
+```html
+<h1>Torneo del centro</h1>
+<label for="equipo">Nombre del equipo</label>
+<input id="equipo" type="text" value="Azul">
+<button id="reiniciar" type="button">Restablecer</button>
+<p id="borrador">Borrador: Azul</p>
+<p id="marcador">Marcador: Azul</p>
+<p id="foco">Fuera del campo</p>
+<script src="torneo.js"></script>
+```
+
+El nombre inicial y el último confirmado son `Azul`. En este ejercicio se admiten nombres vacíos para poder observar lo que pasa al borrar. Copia el texto tal como se ha escrito, sin recortar espacios. El párrafo del foco representa exclusivamente si el campo de texto tiene el foco.
+
+### Requisitos obligatorios
+
+1. **Preparar la página (RA5.b).** Utiliza `document.getElementById` para localizar los elementos y `addEventListener` para registrar los manejadores. Conserva el último nombre confirmado en una variable. Escribe en los párrafos con `textContent`.
+2. **Indicar el foco (RA5.c y RA5.d).** Muestra «Editando» en `foco` al entrar en el campo y «Fuera del campo» al salir, aunque el nombre no haya cambiado.
+3. **Mostrar el borrador (RA5.c y RA5.d).** Actualiza `borrador` al escribir, borrar o pegar. Mover el cursor no debe alterar el marcador. Conserva los prefijos «Borrador: » y «Marcador: ».
+4. **Confirmar la edición (RA5.c y RA5.d).** Usa `change` para guardar el nuevo nombre y actualizar `marcador`. Al salir del campo sin cambios no hace falta volver a guardarlo.
+5. **Descartar una edición (RA5.d).** Detecta Escape con `keydown` y `event.key` dentro del campo. Recupera el último nombre confirmado tanto en el campo como en el borrador. Mantén el foco en el campo y deja el marcador como estaba.
+6. **Restablecer (RA5.d).** Al activar el botón con `click`, devuelve el campo, el borrador, el marcador y el nombre guardado a `Azul`. El botón también debe funcionar si se activa con el teclado. Si al pulsarlo con el ratón se confirma primero una edición pendiente, el resultado final debe seguir siendo `Azul`.
+7. **Comprobar y explicar (RA5.h).** Registra en consola `event.type` y `event.currentTarget.id` cada vez que se ejecute un manejador. Añade un comentario que explique por qué cambiar `value` desde JavaScript obliga a actualizar también el borrador.
+
+### Pistas de diseño
+
+- Antes de programar, decide qué dato debes conservar para que Escape funcione después de varias ediciones.
+- Puedes reutilizar una función que copie el valor del campo al párrafo del borrador. Piensa en qué momentos la tendrás que llamar directamente.
+- Si registras un manejador de teclado en toda la página, también podría recibir teclas pulsadas fuera del campo. Elige el elemento más concreto para cada registro.
+
+### Casos que debes probar
+
+Sigue el orden de la tabla sin recargar. En las columnas de texto se omiten los prefijos. Para el pegado puedes usar el menú contextual. Para observar los eventos con más claridad, mira la consola después de cada prueba.
+
+| Acción | Campo y borrador | Marcador | Texto del foco |
 | --- | --- | --- | --- |
-| Pulsar un botón con el ratón | Ratón | `click` | `elemento.addEventListener("click", manejador)` |
-| Leer Intro en un campo | Teclado | `keydown` y `event.key === "Enter"` | En el `<input>` |
-| Esperar a que el HTML exista | Documento | `DOMContentLoaded` | En `document` |
-| Enterarse de cada letra escrita | Control | `input` | En el campo. `change` sería al salir |
-| Ver que un script ha metido un nodo | DOM | `MutationObserver` | `observador.observe(nodo, { childList: true })` |
+| Abrir la página | Azul | Azul | Fuera del campo |
+| Entrar en el campo con Tab | Azul | Azul | Editando |
+| Sustituir `Azul` por `Rojo` | Rojo | Azul | Editando |
+| Pulsar la flecha izquierda | Rojo | Azul | Editando |
+| Pulsar Escape | Azul | Azul | Editando |
+| Seleccionar todo y pegar `Verde` | Verde | Azul | Editando |
+| Pulsar Tab para pasar al botón | Verde | Verde | Fuera del campo |
+| Volver al campo y salir sin editar | Verde | Verde | Fuera del campo |
+| Volver al campo y borrar todo | Vacíos | Verde | Editando |
+| Pulsar Escape | Verde | Verde | Editando |
+| Pulsar Tab y activar el botón con Intro | Azul | Azul | Fuera del campo |
+| Volver al campo, escribir `Oro` en lugar de `Azul` y pulsar Escape | Azul | Azul | Editando |
 
-!!! example "Prueba en el navegador"
-    Monta el lienzo, el campo de búsqueda y la lista en la misma página. Pasa el puntero, pulsa Intro dentro del campo y añade una tarea. En la consola tienen que salir, por ese orden de gestos, el color del lienzo, la cadena de `event.key` y la línea `childList`.
+Como comprobación adicional, escribe otro nombre y pulsa directamente «Restablecer» con el ratón. Compara los mensajes de consola con los de la activación por teclado. Explica por qué el marcador termina en `Azul` en ambos casos.
+
+### Entrega
+
+Entrega `torneo.html` y `torneo.js` comentado. Adjunta la tabla con tus resultados y una captura de la consola en la que se aprecie la diferencia entre salir después de editar y salir sin cambios. En dos o tres frases explica qué evento has elegido para el borrador, cuál para el marcador y por qué las flechas no cuentan como una edición.
