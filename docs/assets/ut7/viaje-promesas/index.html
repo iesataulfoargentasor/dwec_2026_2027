@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El viaje de las dos promesas · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+.route{position:relative;margin:52px 7% 25px;height:5px;background:#c5d6e5;display:flex;justify-content:space-between;align-items:center}
+.route i{border-radius:50%;box-shadow:0 0 0 4px #f3f7fc;background:#94adc4;width:14px;height:14px;z-index:1}
+.route .done{background:#007569}
+.route .failed{background:#a13c22}
+svg{position:absolute;bottom:11px;width:43px;transform:translateX(-50%);left:7px;color:#154c79}
+#fill{position:absolute;inset:0 auto 0 0;background:#007569}
+#code{background:#153853;color:white;display:block;padding:11px;border-radius:8px;font:500 .94rem/1.45 monospace;overflow-wrap:anywhere}
+dl{margin:10px 0 0}
+dl div{display:grid;grid-template-columns:42% 1fr;align-items:center;min-height:38px;gap:4px;padding:5px 10px;border-bottom:1px solid #d5e0eb;background:white}
+dt{font:500 .93rem monospace}
+dd{margin:0;font-weight:600;font-size:.94rem}
+[data-kind="wait"]{color:#844600;background:#fff2cf}
+[data-kind="yes"]{color:#005d55;background:#def6ee}
+[data-kind="error"]{color:#93371c;background:#ffebe3}
+article{min-height:118px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:147px}dt,dd,#code{font-size:.81rem}dl div{padding:5px 6px;grid-template-columns:38% 1fr}#code{min-height:60px}}
+@media(prefers-reduced-motion:no-preference){svg,#fill{transition:left .85s ease,width .85s ease}dl div{transition:background-color .3s}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Ruta 1</strong>
+<select id="mode" aria-label="Situación de la consulta">
+<option value="200">200 · Ruta disponible</option>
+<option value="404">404 · Archivo ausente</option>
+<option value="offline">Sin conexión inicial</option>
+<option value="read">Lectura interrumpida</option>
+</select></header>
+<div class="route" aria-hidden="true">
+<span id="fill"></span>
+<svg viewBox="0 0 52 35" fill="currentColor">
+<path d="M3 5Q3 1 7 1H39Q44 1 46 7L50 20V28H3Z"/>
+<path fill="#d9f3ff" d="M7 6H15V15H7ZM18 6H26V15H18ZM29 6H35V15H29ZM38 6H41L45 16H38Z"/>
+<path stroke="#ffca55" stroke-width="3" d="M3 21H49"/>
+<circle cx="13" cy="28" r="6"/><circle cx="40" cy="28" r="6"/>
+<circle cx="13" cy="28" r="2.5" fill="white"/><circle cx="40" cy="28" r="2.5" fill="white"/>
+</svg>
+<i></i><i></i><i></i><i></i><i></i>
+</div>
+<code id="code"></code>
+<dl>
+<div><dt>peticion</dt><dd>—</dd></div>
+<div><dt>pendiente</dt><dd>—</dd></div>
+<div><dt>respuesta</dt><dd>—</dd></div>
+<div><dt>lectura</dt><dd>—</dd></div>
+<div><dt>texto</dt><dd>—</dd></div>
+</dl>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() {
+  if (mode.value === "offline") return 3;
+  if (mode.value === "404") return 4;
+  return 5;
+}
+function render() {
+  const net = mode.value === "offline";
+  const missing = mode.value === "404";
+  const cut = mode.value === "read";
+  const file = missing ? "ausente.txt" : "ruta.txt";
+  const status = missing ? "404" : "200";
+  const finished = phase === end();
+  const failed = finished && mode.value !== "200";
+  const captions = [
+    ["// ¿Qué guarda cada variable?", "El viaje de las dos promesas", "Elige un caso. Sigue el autobús y observa qué variables reciben un valor. Una raya indica que aún no se ha asignado."],
+    ['const peticion = new Request("' + file + '");', "Preparar la petición", "Request describe qué archivo queremos. El navegador todavía no ha enviado la solicitud."],
+    ["const pendiente = fetch(peticion);", "Primera promesa", "Se inicia la consulta. La variable pendiente contiene una promesa. Aún no tenemos la respuesta."],
+    ["const respuesta = await pendiente;", net ? "Promesa rechazada" : "Respuesta recibida", net ? "La conexión falla antes de recibir respuesta. El primer await lanza un error y se pasa a catch. No hay estado HTTP." : "La primera promesa se cumple con un objeto Response. Ya conocemos el estado HTTP " + status + ". Todavía no hemos leído el texto."],
+    missing ? ['if (!respuesta.ok) throw new Error("Ruta no disponible");',"El programa detecta el 404","La primera promesa se cumplió. Nuestro código lanza un error y pasa a catch antes de llamar a text()."] :
+    ["const lectura = respuesta.text();", "Segunda promesa", "El estado es correcto. Comienza la lectura del cuerpo. Esta nueva promesa pertenece a la misma petición HTTP."],
+    ["const texto = await lectura;", cut ? "Lectura fallida" : "Texto disponible", cut ? "La conexión se corta durante la lectura. La segunda promesa se rechaza. La primera sigue cumplida con HTTP 200." : "La segunda promesa se cumple con la cadena Ruta 1. Ya podemos mostrarla y contar sus seis caracteres."]
+  ];
+  const values = [
+    phase >= 1 ? ["GET " + file,"yes"] : null,
+    phase === 2 ? ["Promesa pendiente","wait"] : phase >= 3 ? (net ? ["Rechazada","error"] : ["Cumplida","yes"]) : null,
+    phase >= 3 && !net ? ["Response · " + status,missing ? "error":"yes"] : null,
+    phase === 4 && !missing ? ["Promesa pendiente","wait"] : phase === 5 ? (cut ? ["Rechazada","error"] : ["Cumplida","yes"]) : null,
+    phase === 5 && !cut ? ['"Ruta 1"',"yes"] : null
+  ];
+  document.querySelectorAll("dd").forEach((el,i) => {
+    el.textContent = values[i] ? values[i][0] : "—";
+    el.parentElement.dataset.kind = values[i] ? values[i][1] : "";
+  });
+  const fraction = Math.max(0,phase - 1) / 4;
+  const position = "calc(" + fraction * 100 + "% + " + (7 - 14 * fraction) + "px)";
+  document.querySelector("svg").style.left = position;
+  get("fill").style.width = position;
+  document.querySelectorAll(".route i").forEach((el,i) => {
+    el.className = failed && i === phase - 1 ? "failed" : i < phase ? "done" : "";
+  });
+  const [code,title,description] = captions[phase];
+  get("code").textContent = code;
+  get("title").textContent = (phase ? phase + " · " : "") + title;
+  get("message").textContent = description;
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  phase++;
+  remaining = 4800;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+render();
+</script>
+</body>
+</html>
