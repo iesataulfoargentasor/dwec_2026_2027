@@ -381,46 +381,46 @@
       "explain": "pattern comprueba el formato de un valor no vacío. Sin required se admite dejar el campo vacío."
     },
     {
-      "topic": "5.7 Cookies · RA5.d",
-      "href": "../cookies/",
-      "prompt": "En una página sin cookies previas y con cookies habilitadas, ¿qué pares quedan visibles tras un clic en el botón, sin importar el orden?",
-      "code": "const boton = document.getElementById(\"tema\");\nboton.addEventListener(\"click\", function () {\n  document.cookie = \"tema=claro; path=/\";\n  document.cookie = \"grupo=DAW; path=/\";\n  document.cookie = \"tema=oscuro; path=/\";\n  console.log(document.cookie);\n});",
+      "topic": "5.7 Cookies · RA5.e",
+      "href": "../cookies/#caso-practico-resuelto-recordar-el-grupo-del-aula",
+      "prompt": "En el panel, la opción inicial «Elige un grupo» tiene valor vacío. ¿Qué muestra el desplegable justo después de reset() y qué mostrará al recargar si recuperar() selecciona el grupo guardado?",
+      "code": "const panel = document.getElementById(\"panel\");\nconst grupo = document.getElementById(\"grupo\");\ngrupo.value = \"DAW 2\";\nsetCookie(\"dwec57_panel\", grupo.value, 7);\ngrupo.value = \"DAW 1\";\npanel.reset();",
       "options": [
-        "Solo tema=oscuro",
-        "tema=claro y grupo=DAW",
-        "tema=oscuro y grupo=DAW",
-        "Los dos temas y grupo=DAW"
+        "DAW 1 y después DAW 1.",
+        "Elige un grupo y después Elige un grupo.",
+        "Elige un grupo y después DAW 2.",
+        "DAW 2 y después DAW 1."
       ],
       "answer": 2,
-      "explain": "Cada asignación escribe una cookie. La última actualiza tema con el mismo nombre, dominio y ruta, sin borrar grupo."
+      "explain": "reset() devuelve el desplegable a la opción inicial del HTML. La elección de DAW 1 nunca se guardó. Al recargar, recuperar() lee DAW 2 de la cookie y lo selecciona."
     },
     {
       "topic": "5.7 Cookies · RA5.d",
-      "href": "../cookies/",
-      "prompt": "Al pulsar Guardar, ¿qué valor se escribe para grupo y cuánto dura como máximo según el código?",
-      "code": "const guardar = document.getElementById(\"guardar\");\nguardar.addEventListener(\"click\", function () {\n  const valor = encodeURIComponent(\"DAW 2\");\n  document.cookie = \"grupo=\" + valor + \"; max-age=3600; path=/\";\n});",
+      "href": "../cookies/#guardar-durante-un-numero-de-dias",
+      "prompt": "Al pulsar Guardar, ¿qué valor codificado se escribe para el grupo, qué Max-Age se solicita y qué texto muestra la consola?",
+      "code": "const guardar = document.getElementById(\"guardar\");\nguardar.addEventListener(\"click\", function () {\n  setCookie(\"dwec57_panel\", \"DAW 2\", 7);\n  console.log(getCookie(\"dwec57_panel\"));\n});",
       "options": [
-        "DAW 2 durante 60 segundos",
-        "DAW%202 durante una hora",
-        "DAW+2 durante una hora",
-        "DAW%202 durante 3600 minutos"
+        "DAW%202, 7 segundos y DAW 2.",
+        "DAW%202, 604800 segundos y DAW 2.",
+        "DAW+2, 604800 segundos y DAW 2.",
+        "DAW%202, 604800 segundos y DAW%202."
       ],
       "answer": 1,
-      "explain": "encodeURIComponent transforma el espacio en %20 y conserva el 2 que aparece a continuación. max-age se expresa en segundos y 3600 segundos equivalen a una hora."
+      "explain": "setCookie codifica el espacio como %20 y conserva el 2 que le sigue. Convierte 7 días en 7 × 24 × 60 × 60 = 604800 segundos. getCookie decodifica el valor y devuelve DAW 2."
     },
     {
       "topic": "5.7 Cookies · RA5.h",
-      "href": "../cookies/",
-      "prompt": "En localhost, con cookies habilitadas y sin otras cookies, ¿qué debe quedar registrado en la consola después de probar el borrado?",
-      "code": "document.cookie = \"tema=claro; path=/\";\ndocument.cookie = \"tema=; max-age=0; path=/\";\nconsole.log(document.cookie === \"\");",
+      "href": "../cookies/#ejercicio-propuesto-preferencias-de-la-radio-escolar",
+      "prompt": "En la radio escolar se prueba «Olvidar rótulo». ¿Qué dos resultados deben anotarse en la consola, en el orden de lectura?",
+      "code": "setCookie(\"dwec57_rotulo\", \"Sol\", 1);\nsetCookie(\"dwec57_turno\", \"mañana\", 7);\nsetCookie(\"dwec57_rotulo\", \"Radio Peña; A=2\", 1);\nborrarCookie(\"dwec57_rotulo\");\n\nconsole.log(getCookie(\"dwec57_rotulo\"));\nconsole.log(getCookie(\"dwec57_turno\"));",
       "options": [
-        "true, se eliminó la cookie.",
-        "false, sigue guardada con valor vacío.",
-        "false, max-age queda visible.",
-        "false, el borrado solo ocurre al cerrar."
+        "null y mañana",
+        "Sol y mañana",
+        "Una cadena vacía y mañana",
+        "null y null"
       ],
       "answer": 0,
-      "explain": "La segunda escritura mantiene el nombre y la ruta y fija max-age a cero. La cookie caduca de inmediato y la lectura queda vacía."
+      "explain": "La segunda escritura del rótulo sustituye a Sol porque coinciden el nombre, el dominio y la ruta. borrarCookie fija Max-Age a cero para ese rótulo. Al faltar la cookie, getCookie devuelve null. El turno sigue guardado y se lee como mañana."
     }
   ]
 }
