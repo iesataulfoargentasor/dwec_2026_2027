@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del requisito a la prueba · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+
+
+#steps{display:flex;gap:6px;margin:17px 0}
+#steps span{background:#cedde9;flex:1;height:6px;border-radius:4px;position:relative}
+#steps .done{background:#007569}
+section{padding:10px 12px;border-radius:10px;background:white;border:1px solid #c5d6e5;overflow:hidden;margin-bottom:9px}
+section b{display:block;color:#154c79;font-size:.81rem;margin-bottom:4px}
+section p{min-height:24px;overflow-wrap:anywhere}
+.active{outline:2px solid #007569}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair section{min-height:105px}
+#verdict{background:#153853;color:white;display:block;padding:11px;border-radius:8px;font-weight:650}
+#verdict.pass{background:#00695d}
+#verdict.fail{background:#982f19}
+article{min-height:137px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@keyframes show{from{transform:translateX(-22px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){.active p,#verdict.pass,#verdict.fail{animation:show .55s ease both}#steps .here{animation:fill 1.4s ease both;transform-origin:left}}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:166px}section{padding:8px}.pair{gap:6px}.pair section{min-height:121px}#verdict{padding:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Banco de pruebas</strong>
+<select id="mode" aria-label="Caso de prueba">
+<option value="bug">Suma incorrecta</option>
+<option value="fix">Suma corregida</option>
+<option value="full">Taller completo</option>
+<option value="empty">Lista vacía</option>
+<option value="dup">ID repetido</option>
+<option value="404">Archivo ausente</option>
+<option value="retry">Recuperación tras 404</option>
+</select></header>
+<div id="steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<section><b id="file">Entrada</b><p id="input"></p></section>
+<div class="pair">
+<section><b>Esperado</b><p id="expected"></p></section>
+<section><b>Observado</b><p id="observed"></p></section>
+</div>
+<section><b>Registro de la prueba</b><p id="record"></p></section>
+<div id="verdict"></div>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() { return 5; }
+function draw() {
+  const cases = {
+    bug:["P02","varios.json","Radio 2 · Cine 0 · Teatro 3","Radio y Teatro. Total 5.","Radio y Teatro. Total 3.","200","La versión con el fallo sustituye el total en cada vuelta. Con total = t.plazas solo queda la última cantidad. Prueba ahora Suma corregida."],
+    fix:["P02","varios.json","Radio 2 · Cine 0 · Teatro 3","Radio y Teatro. Total 5.","Radio y Teatro. Total 5.","200","La suma acumulada con += da 2 + 3. Repite también los casos que ya funcionaban para detectar regresiones."],
+    full:["P03","lleno.json","Cine tiene cero plazas.","Sin plazas. Cero filas.","Sin plazas. Cero filas.","200","Hay un taller válido pero no quedan plazas. El panel lo distingue de un archivo sin talleres."],
+    empty:["P04","vacio.json","El servidor devuelve [].","Sin talleres. Cero filas.","Sin talleres. Cero filas.","200","Un array vacío es válido. No se debe mostrar un error de comunicación."],
+    dup:["P06","repetido.json","Radio y Teatro tienen el mismo id 1.","Datos inválidos. Cero filas.","Datos inválidos. Cero filas.","200","La descarga funciona. El segundo identificador ya estaba en el Set y se rechaza toda la lista."],
+    "404":["P07","ausente.json","El archivo solicitado no existe.","HTTP 404. Cero filas.","HTTP 404. Cero filas.","404","La prueba pasa porque el programa avisa del error esperado y retira los resultados anteriores."],
+    retry:["P08","talleres.json","Tras el 404, consulta talleres.json sin recargar.","Radio. Total 2. Botón activo.","Radio. Total 2. Botón activo.","200","El bloque finally recuperó los controles. La siguiente petición funciona sin recargar la página."]
+  };
+  const [id,file,input,expected,observed,http,detail]=cases[mode.value];
+  const pass=expected===observed;
+  const steps=[
+    ["¿Cómo sabes si funciona?", "Elige un caso. Antes de avanzar, piensa qué debería mostrar el panel. Las salidas observadas son ejemplos simulados."],
+    ["Fijar la entrada", "Anota el archivo y la situación inicial. La persona que repita la prueba debe partir de los mismos datos."],
+    ["Predecir el resultado", "Calcula el resultado a partir del requisito antes de ejecutar la aplicación. Incluye las filas y el mensaje previstos."],
+    ["Ejecutar y observar", "Al pulsar Consultar, Axios obtiene HTTP "+http+". Anota lo que ves en el panel. Compara las dos columnas."],
+    ["Comparar", pass?"Se cumple la condición comprobada. Una prueba puede pasar incluso si el servidor responde con un error esperado.":"La lista contiene las filas correctas, pero el total es incorrecto. Guarda la entrada que reproduce el fallo."],
+    ["Documentar y repetir",detail]
+  ];
+  get("file").textContent=id+" · "+file;
+  get("input").textContent=phase?input:"Selecciona un caso y pulsa Iniciar.";
+  get("expected").textContent=phase>=2?expected:"Por definir";
+  get("observed").textContent=phase>=3?observed:"Sin ejecutar";
+  get("record").textContent=phase===5?id+" · HTTP "+http+" · "+(pass?"Pasa":"Falla")+" · "+observed:"Pendiente de documentar";
+  get("verdict").textContent=phase<4?"Comparación pendiente":pass?"Pasa · Coinciden los resultados":"Falla · Revisa el total";
+  get("verdict").className=phase<4?"":pass?"pass":"fail";
+  document.querySelectorAll("section").forEach((el,i)=>el.classList.toggle("active",phase===[1,2,3,5][i]));
+  document.querySelectorAll("#steps span").forEach((el,i)=>el.className=i===phase-1?"done here":i<phase?"done":"");
+  const [title,description]=steps[phase];
+  get("title").textContent=(phase?phase+" · ":"")+title;
+  get("message").textContent=description;
+}
+function render(){
+  const finished=phase===end();
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  document.getAnimations().forEach(a=>a.finish());
+  phase++;
+  draw();
+  remaining = 3900;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  draw();
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    document.getAnimations().forEach(a=>a.pause());
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { document.getAnimations().filter(a=>a.playState==='paused').forEach(a=>a.play()); render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+draw();
+render();
+</script>
+</body>
+</html>

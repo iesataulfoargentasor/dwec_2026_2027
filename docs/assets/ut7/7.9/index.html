@@ -10,17 +10,27 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-<h1>7.9 Proyecto, pruebas y documentación</h1>
-<main id="app">
-  <label>Prueba
-    <select v-model="archivo" :disabled="ocupado">
-      <option>talleres.json</option><option>lleno.json</option>
-      <option>incorrecto.json</option><option>ausente.json</option>
-    </select>
-  </label>
-  <button @click="cargar" :disabled="ocupado">Consultar</button>
-  <p role="status">{{ mensaje }}</p>
-  <ul><li v-for="t in disponibles" :key="t.id">{{ t.nombre }} · {{ t.plazas }}</li></ul>
-</main>
+  <h1>7.9 Proyecto, pruebas y documentación</h1>
+  <main id="app">
+    <label>Archivo de prueba
+      <select v-model="archivo" :disabled="ocupado">
+        <option>talleres.json</option>
+        <option>varios.json</option>
+        <option>lleno.json</option>
+        <option>vacio.json</option>
+        <option>incorrecto.json</option>
+        <option>repetido.json</option>
+        <option>ausente.json</option>
+      </select>
+    </label>
+    <button type="button" @click="cargar" :disabled="ocupado">Consultar</button>
+    <p v-if="ultima">Última consulta: {{ ultima }} · {{ diagnostico }}</p>
+    <p role="status">{{ mensaje }}</p>
+    <ul>
+      <li v-for="t in disponibles" :key="t.id">
+        {{ t.nombre }} · Plazas: {{ t.plazas }}
+      </li>
+    </ul>
+  </main>
 </body>
 </html>
