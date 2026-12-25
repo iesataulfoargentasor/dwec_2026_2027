@@ -78,6 +78,7 @@ JavaScript del navegador aplicado al **[RA5](ut5/ra5.md)**: capturar eventos, ge
 - [5.5 Validación y envío](ut5/validacion.md)
 - [5.6 Expresiones regulares](ut5/expresiones-regulares.md)
 - [5.7 Cookies](ut5/cookies.md)
+- [Autoevaluación de la UT5](ut5/autoevaluacion.md)
 
 ### UT6 — Utilización del modelo de objetos del documento (DOM)
 

@@ -30,6 +30,7 @@ El manejador se engancha a un elemento concreto. Antes del 5.1 conviene el resum
 | [5.5 Validación y envío](validacion.md) | `submit`, HTML5 y Constraint Validation API |
 | [5.6 Expresiones regulares](expresiones-regulares.md) | Patrones, `test()`, email, DNI, teléfono |
 | [5.7 Cookies](cookies.md) | Lectura/escritura; cuándo usar Web Storage |
+| [Autoevaluación](autoevaluacion.md) | 30 preguntas con código JavaScript, corrección comentada y enlaces de repaso |
 
 ## Criterios de evaluación (RA5)
 

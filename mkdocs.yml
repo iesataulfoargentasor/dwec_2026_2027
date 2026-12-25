@@ -132,6 +132,7 @@ nav:
     - 5.5 Validación y envío: ut5/validacion.md
     - 5.6 Expresiones regulares: ut5/expresiones-regulares.md
     - 5.7 Cookies: ut5/cookies.md
+    - Autoevaluación: ut5/autoevaluacion.md
   - UT6 DOM:
     - Modelo de objetos del documento: ut6/index.md
     - RA6 y criterios de evaluación: ut6/ra6.md

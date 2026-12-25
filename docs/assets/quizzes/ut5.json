@@ -1,0 +1,426 @@
+{
+  "unit": "UT5",
+  "title": "Autoevaluación de la UT5",
+  "questions": [
+    {
+      "topic": "Localizar elementos del DOM · RA5.b",
+      "href": "../localizar-dom/",
+      "prompt": "El botón aparece después de este script. ¿Qué ocurre al cargar la página?",
+      "code": "<script>\n  const votar = document.getElementById(\"votar\");\n  votar.addEventListener(\"click\", votarAhora);\n  function votarAhora() { console.log(\"Voto\"); }\n</script>\n<button id=\"votar\">Votar</button>",
+      "options": [
+        "El navegador espera al botón.",
+        "votar vale null y falla el registro.",
+        "Se imprime Voto al cargar.",
+        "El registro funciona al segundo clic."
+      ],
+      "answer": 1,
+      "explain": "Al ejecutar el script todavía no se ha leído el botón. Coloca el script después del botón para que getElementById encuentre el elemento."
+    },
+    {
+      "topic": "5.1 Modelo de eventos · RA5.a",
+      "href": "../modelo-eventos/",
+      "prompt": "En el turno de preguntas se pulsa dos veces el botón. ¿Qué escribe la consola?",
+      "code": "<button onclick=\"pedir()\">Pedir turno</button>\n<script>\n  let turno = 0;\n  function pedir() {\n    turno++;\n    console.log(turno);\n  }\n</script>",
+      "options": [
+        "0 y 1",
+        "Solo 2",
+        "1 y 1",
+        "1 y 2"
+      ],
+      "answer": 3,
+      "explain": "El atributo onclick llama a pedir en cada clic. La variable turno se inicializa una sola vez fuera de la función."
+    },
+    {
+      "topic": "5.1 Modelo de eventos · RA5.b",
+      "href": "../modelo-eventos/",
+      "prompt": "El botón votar ya existe. ¿Qué se imprime con un clic?",
+      "code": "const b = document.getElementById(\"votar\");\nb.onclick = function () { console.log(\"A\"); };\nb.onclick = function () { console.log(\"B\"); };\nb.addEventListener(\"click\", function () {\n  console.log(\"C\");\n});",
+      "options": [
+        "B y C",
+        "A y B",
+        "A, B y C",
+        "Solo C"
+      ],
+      "answer": 0,
+      "explain": "La segunda asignación sustituye el manejador de onclick. El manejador añadido con addEventListener se conserva por separado."
+    },
+    {
+      "topic": "5.1 Modelo de eventos · RA5.b",
+      "href": "../modelo-eventos/",
+      "prompt": "Se pulsa directamente sobre la palabra Sí. ¿Qué pareja se muestra?",
+      "code": "<button id=\"voto\"><span id=\"texto\">Sí</span></button>\n<script>\n  const b = document.getElementById(\"voto\");\n  b.addEventListener(\"click\", function (e) {\n    console.log(e.target.id, e.currentTarget.id);\n  });\n</script>",
+      "options": [
+        "voto texto",
+        "voto voto",
+        "texto voto",
+        "texto texto"
+      ],
+      "answer": 2,
+      "explain": "El clic se origina en el span y llega al botón por burbujeo. target identifica el origen y currentTarget el elemento que ejecuta este manejador."
+    },
+    {
+      "topic": "5.1 Modelo de eventos · RA5.d",
+      "href": "../modelo-eventos/",
+      "prompt": "¿Qué línea registra la función para sumar un voto por clic sin ejecutarla al cargar?",
+      "code": "const b = document.getElementById(\"votar\");\nlet votos = 0;\nfunction sumar() { votos++; }",
+      "options": [
+        "b.addEventListener(\"onclick\", sumar);",
+        "b.addEventListener(\"click\", sumar);",
+        "b.addEventListener(\"click\", sumar());",
+        "b.onclick = sumar();"
+      ],
+      "answer": 1,
+      "explain": "El evento se llama click. Al pasar sumar sin paréntesis se entrega la función para que el navegador la ejecute al pulsar."
+    },
+    {
+      "topic": "5.2 Tipos de eventos · RA5.c",
+      "href": "../tipos-eventos/",
+      "prompt": "En el rótulo de la radio se pega un texto con el menú contextual. ¿Qué evento actualiza el contador al cambiar el contenido sin esperar a perder el foco?",
+      "code": "const rotulo = document.getElementById(\"rotulo\");\nrotulo.addEventListener(\"EVENTO\", function () {\n  console.log(rotulo.value.length);\n});",
+      "options": [
+        "input",
+        "keydown",
+        "blur",
+        "change"
+      ],
+      "answer": 0,
+      "explain": "input se produce al editar el texto, también al pegarlo con el ratón. En un campo de texto change suele esperar a que se confirme el cambio al salir."
+    },
+    {
+      "topic": "5.2 Tipos de eventos · RA5.d",
+      "href": "../tipos-eventos/",
+      "prompt": "En el marcador se pulsa la tecla A y luego Escape. ¿Qué muestra el campo al terminar?",
+      "code": "const nombre = document.getElementById(\"nombre\");\nnombre.addEventListener(\"keydown\", function (e) {\n  if (e.key === \"Escape\") {\n    nombre.value = \"\";\n  }\n});",
+      "options": [
+        "La palabra Escape",
+        "La letra a",
+        "La palabra keydown",
+        "Queda vacío"
+      ],
+      "answer": 3,
+      "explain": "El manejador consulta la tecla con e.key. Escape ejecuta la asignación de la cadena vacía."
+    },
+    {
+      "topic": "5.2 Tipos de eventos · RA5.c",
+      "href": "../tipos-eventos/",
+      "prompt": "El campo es de texto y la consola está vacía. ¿Qué aparece al ejecutar estas líneas sin intervención del usuario?",
+      "code": "const texto = document.getElementById(\"texto\");\ntexto.addEventListener(\"input\", function () {\n  console.log(\"Editado\");\n});\ntexto.value = \"Radio\";\nconsole.log(texto.value);",
+      "options": [
+        "Editado y Radio",
+        "Solo Editado",
+        "Solo Radio",
+        "Radio y Editado"
+      ],
+      "answer": 2,
+      "explain": "Asignar value mediante código cambia el contenido, pero esa asignación por sí sola no dispara input."
+    },
+    {
+      "topic": "5.2 Tipos de eventos · RA5.c",
+      "href": "../tipos-eventos/",
+      "prompt": "Se entra en el campo vacío, se escribe Ana y se pulsa Tab para pasar al siguiente control. ¿Qué se registra y en qué orden?",
+      "code": "const campo = document.getElementById(\"nombre\");\ncampo.addEventListener(\"focus\", function () {\n  console.log(\"Entra\");\n});\ncampo.addEventListener(\"blur\", function () {\n  console.log(\"Sale\");\n});",
+      "options": [
+        "Entra, Sale",
+        "Entra tres veces, Sale",
+        "Solo Sale",
+        "Sale, Entra"
+      ],
+      "answer": 0,
+      "explain": "focus indica que el control recibe el foco y blur que lo pierde. Escribir caracteres no vuelve a enfocar el campo."
+    },
+    {
+      "topic": "5.3 Formularios · RA5.e",
+      "href": "../formularios/",
+      "prompt": "En la reserva de cine, ¿qué valores se recuperan de la copia del formulario?",
+      "code": "<form id=\"cine\">\n  <input id=\"fila\" name=\"zona\" value=\"B\">\n</form>\n<script>\n  const f = document.getElementById(\"cine\");\n  const datos = new FormData(f);\n  console.log(datos.get(\"fila\"), datos.get(\"zona\"));\n</script>",
+      "options": [
+        "B B",
+        "B null",
+        "null null",
+        "null B"
+      ],
+      "answer": 3,
+      "explain": "El id permite localizar el control. FormData utiliza el name como clave, por eso solo existe la entrada zona."
+    },
+    {
+      "topic": "5.3 Formularios · RA5.e",
+      "href": "../formularios/",
+      "prompt": "La casilla no está marcada. ¿Qué se imprime?",
+      "code": "<form id=\"cine\">\n  <input type=\"checkbox\" id=\"extra\" name=\"gafas\" value=\"3\">\n</form>\n<script>\n  const c = document.getElementById(\"extra\");\n  const f = document.getElementById(\"cine\");\n  console.log(c.checked, c.value, new FormData(f).get(\"gafas\"));\n</script>",
+      "options": [
+        "false 0 0",
+        "true 3 3",
+        "false 3 null",
+        "false 3 3"
+      ],
+      "answer": 2,
+      "explain": "checked indica la selección. Aunque el control conserva el valor 3, una casilla sin marcar no aporta una entrada al formulario."
+    },
+    {
+      "topic": "5.3 Formularios · RA5.e",
+      "href": "../formularios/",
+      "prompt": "En reprografía el campo de copias contiene 3. ¿Qué muestra la consola al intentar añadir dos copias?",
+      "code": "const copias = document.getElementById(\"copias\");\nconst cantidad = copias.value;\nconsole.log(cantidad + 2, Number(cantidad) + 2);",
+      "options": [
+        "5 y 5",
+        "32 y 5",
+        "6 y 5",
+        "32 y 32"
+      ],
+      "answer": 1,
+      "explain": "value devuelve texto. El primer + concatena y el segundo suma números tras la conversión con Number."
+    },
+    {
+      "topic": "5.3 Formularios · RA5.e",
+      "href": "../formularios/",
+      "prompt": "¿Qué muestra la consola al cambiar la cantidad después de preparar la primera copia?",
+      "code": "<form id=\"cine\">\n  <input id=\"n\" name=\"entradas\" value=\"2\">\n</form>\n<script>\n  const f = document.getElementById(\"cine\");\n  const antes = new FormData(f);\n  document.getElementById(\"n\").value = \"4\";\n  const ahora = new FormData(f);\n  console.log(antes.get(\"entradas\"), ahora.get(\"entradas\"));\n</script>",
+      "options": [
+        "4 y 4",
+        "2 y 2",
+        "2 y 4",
+        "null y 4"
+      ],
+      "answer": 2,
+      "explain": "Cada FormData recoge los valores en el instante en que se crea. El cambio del campo no modifica la primera copia."
+    },
+    {
+      "topic": "5.4 Apariencia y comportamiento · RA5.e",
+      "href": "../apariencia-comportamiento/",
+      "prompt": "Al pasar a distancia se desactiva el grupo presencial. ¿Qué aparece en la consola?",
+      "code": "<form id=\"taller\">\n  <fieldset id=\"presencial\">\n    <input id=\"hora\" name=\"hora\" value=\"10\">\n  </fieldset>\n</form>\n<script>\n  const f = document.getElementById(\"taller\");\n  document.getElementById(\"presencial\").disabled = true;\n  const h = document.getElementById(\"hora\");\n  console.log(h.value, new FormData(f).get(\"hora\"));\n</script>",
+      "options": [
+        "10 null",
+        "10 10",
+        "null null",
+        "0 10"
+      ],
+      "answer": 0,
+      "explain": "Desactivar el grupo excluye el campo de FormData. El control conserva el valor y puede recuperarlo al volver al modo presencial."
+    },
+    {
+      "topic": "5.4 Apariencia y comportamiento · RA5.d",
+      "href": "../apariencia-comportamiento/",
+      "prompt": "El formulario solo tiene la clase presencial. ¿Qué queda después de dos llamadas?",
+      "code": "const f = document.getElementById(\"taller\");\nfunction cambiar() {\n  f.classList.remove(\"presencial\");\n  f.classList.add(\"distancia\");\n}\ncambiar();\ncambiar();",
+      "options": [
+        "Ninguna clase",
+        "presencial y distancia",
+        "distancia dos veces",
+        "Solo distancia"
+      ],
+      "answer": 3,
+      "explain": "remove quita la clase indicada y add evita duplicados. Repetir la misma operación mantiene el modo a distancia."
+    },
+    {
+      "topic": "5.4 Apariencia y comportamiento · RA5.e",
+      "href": "../apariencia-comportamiento/",
+      "prompt": "La casilla reparto está desmarcada. Si el formulario es válido, ¿qué página recibirá el envío al pulsar Enviar?",
+      "code": "const f = document.getElementById(\"pedido\");\nconst reparto = document.getElementById(\"reparto\");\nf.addEventListener(\"submit\", function () {\n  f.action = \"recogida.html\";\n  if (reparto.checked) {\n    f.action = \"reparto.html\";\n  }\n});",
+      "options": [
+        "reparto.html",
+        "recogida.html",
+        "Las dos páginas",
+        "Ninguna, cambiar action cancela el envío."
+      ],
+      "answer": 1,
+      "explain": "Se asigna recogida.html y la condición es falsa. Como el manejador no cancela el envío, se usa ese destino."
+    },
+    {
+      "topic": "5.4 Apariencia y comportamiento · RA5.f",
+      "href": "../apariencia-comportamiento/",
+      "prompt": "El único campo obligatorio está vacío. ¿Qué ocurre al ejecutar la última línea?",
+      "code": "<form id=\"alta\"><input required></form>\n<script>\n  const f = document.getElementById(\"alta\");\n  f.addEventListener(\"submit\", function (e) {\n    e.preventDefault();\n    console.log(\"Revisado\");\n  });\n  f.requestSubmit();\n</script>",
+      "options": [
+        "Se imprime Revisado y se envía.",
+        "Se omite required y se envía.",
+        "El navegador impide llegar a submit.",
+        "Se imprime Revisado y se cancela el envío."
+      ],
+      "answer": 2,
+      "explain": "requestSubmit solicita el envío con las comprobaciones normales. El campo vacío bloquea el proceso antes de ejecutar el manejador."
+    },
+    {
+      "topic": "5.5 Validación y envío · RA5.f",
+      "href": "../validacion/",
+      "prompt": "Se intenta enviar el formulario vacío. ¿Qué ocurre?",
+      "code": "<form id=\"alta\" novalidate>\n  <input id=\"nombre\" required>\n  <button>Enviar</button>\n</form>\n<script>\n  const f = document.getElementById(\"alta\");\n  f.addEventListener(\"submit\", function (e) {\n    e.preventDefault();\n    console.log(f.checkValidity());\n  });\n</script>",
+      "options": [
+        "Se imprime false y no se envía.",
+        "Se imprime true y no se envía.",
+        "Se imprime false y se envía.",
+        "No se ejecuta el manejador."
+      ],
+      "answer": 0,
+      "explain": "novalidate omite la comprobación automática previa. checkValidity sigue detectando el campo vacío y preventDefault cancela el envío."
+    },
+    {
+      "topic": "5.5 Validación y envío · RA5.f",
+      "href": "../validacion/",
+      "prompt": "Un alumno escribió solo espacios. ¿Qué línea debe sustituir al comentario para cancelar el envío?",
+      "code": "const f = document.getElementById(\"alta\");\nconst nombre = document.getElementById(\"nombre\");\nf.addEventListener(\"submit\", function (e) {\n  if (nombre.value.trim() === \"\") {\n    // Completar aquí\n  }\n});",
+      "options": [
+        "return false;",
+        "nombre.focus();",
+        "return;",
+        "e.preventDefault();"
+      ],
+      "answer": 3,
+      "explain": "En un manejador registrado con addEventListener, devolver false o salir de la función no cancela la acción del navegador. focus solo mueve el foco."
+    },
+    {
+      "topic": "5.5 Validación y envío · RA5.f",
+      "href": "../validacion/",
+      "prompt": "Los equipos deben ser entre 1 y 12 y no superar a los participantes. ¿Por qué sigue fallando el campo al cambiar 4 por 2?",
+      "code": "<input id=\"equipos\" type=\"number\" min=\"1\" max=\"12\" value=\"4\">\n<script>\n  const equipos = document.getElementById(\"equipos\");\n  const personas = 3;\n  if (Number(equipos.value) > personas) {\n    equipos.setCustomValidity(\"Sobran equipos\");\n  }\n  equipos.value = \"2\";\n  console.log(equipos.checkValidity());\n</script>",
+      "options": [
+        "value no admite cadenas.",
+        "Hay que borrar el error con setCustomValidity(\"\") y revisar de nuevo.",
+        "checkValidity solo funciona en formularios.",
+        "El atributo max cambia a 1 al detectar el error."
+      ],
+      "answer": 1,
+      "explain": "El mensaje personalizado sigue activo tras cambiar el valor. Hay que vaciarlo y volver a evaluar la regla con los datos actuales."
+    },
+    {
+      "topic": "5.5 Validación y envío · RA5.h",
+      "href": "../validacion/",
+      "prompt": "Se admiten hasta 12 personas, incluidas las 12. Las flechas indican los resultados esperados según el enunciado. ¿Qué pareja de pruebas documenta mejor el error justo en el límite y el caso inmediatamente superior?",
+      "code": "function admite(alumnos, docentes) {\n  return alumnos + docentes < 12;\n}",
+      "options": [
+        "9 y 1 → true. 10 y 1 → true.",
+        "11 y 2 → false. 11 y 3 → false.",
+        "10 y 2 → true. 10 y 3 → false.",
+        "10 y 2 → false. 10 y 3 → true."
+      ],
+      "answer": 2,
+      "explain": "Registra los resultados esperados antes de ejecutar. Para 12 se espera true y se obtiene false. Para 13 se espera y se obtiene false. El límite inclusivo exige <= 12."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.g",
+      "href": "../expresiones-regulares/",
+      "prompt": "¿Qué escribe la consola al comprobar el texto completo y un fragmento?",
+      "code": "const texto = \"Tel 942123456\";\nconsole.log(/\\d{9}/.test(texto));\nconsole.log(/^\\d{9}$/.test(texto));",
+      "options": [
+        "true y false",
+        "false y true",
+        "true y true",
+        "false y false"
+      ],
+      "answer": 0,
+      "explain": "El primer patrón encuentra las nueve cifras dentro del texto. El segundo exige que ocupen toda la cadena y falla por el prefijo."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.g",
+      "href": "../expresiones-regulares/",
+      "prompt": "El correo debe terminar exactamente en @aula.es. ¿Qué cambio impide que este ejemplo incorrecto pase la prueba?",
+      "code": "const correo = \"ana@aulaXes\";\nconst final = /@aula.es$/;\nconsole.log(final.test(correo));",
+      "options": [
+        "Usar /@aula.es$/i",
+        "Usar /@aula\\.es$/",
+        "Usar /@aula.es/",
+        "Usar /@aula.+es$/"
+      ],
+      "answer": 1,
+      "explain": "El punto sin escapar admite la X. La secuencia \\. exige el punto literal y el anclaje final impide añadir caracteres después de es."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.g",
+      "href": "../expresiones-regulares/",
+      "prompt": "¿Qué dos resultados obtiene el préstamo con esta etiqueta?",
+      "code": "const equipo = \"MIC-121\";\nconst formato = /^(CAM|MIC)-\\d{3}$/;\nconst n = Number(equipo.slice(4));\nconsole.log(formato.test(equipo), n >= 1 && n <= 120);",
+      "options": [
+        "false false",
+        "true true",
+        "false true",
+        "true false"
+      ],
+      "answer": 3,
+      "explain": "MIC, el guion y las tres cifras cumplen la estructura. El número 121 supera el máximo permitido."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.g",
+      "href": "../expresiones-regulares/",
+      "prompt": "¿Qué se imprime para este DNI de prueba?",
+      "code": "const dni = \"12345678A\";\nconst letras = \"TRWAGMYFPDXBNJZSQVHLCKE\";\nconst n = Number(dni.slice(0, 8));\nconsole.log(/^\\d{8}[A-Z]$/.test(dni));\nconsole.log(letras.charAt(n % 23) === dni.charAt(8));",
+      "options": [
+        "false y true",
+        "true y true",
+        "true y false",
+        "false y false"
+      ],
+      "answer": 2,
+      "explain": "El formato es correcto. El resto de 12345678 entre 23 es 14, que corresponde a Z. La A no supera la comprobación de la letra."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.h",
+      "href": "../expresiones-regulares/",
+      "prompt": "Se quieren probar dos veces seguidas los mismos datos válidos. ¿Qué resultado real hay que anotar antes de corregir el patrón?",
+      "code": "const patron = /^(WEB|ROB)-\\d{2}$/g;\nconsole.log(patron.test(\"WEB-05\"));\nconsole.log(patron.test(\"WEB-05\"));",
+      "options": [
+        "true y false",
+        "false y true",
+        "true y true",
+        "false y false"
+      ],
+      "answer": 0,
+      "explain": "Con g, la primera coincidencia deja la siguiente búsqueda al final del texto. La segunda falla. Quita g y repite la prueba para comprobar que ambas devuelven true."
+    },
+    {
+      "topic": "5.6 Expresiones regulares · RA5.g",
+      "href": "../expresiones-regulares/",
+      "prompt": "El código postal se deja vacío. ¿Qué muestra la consola?",
+      "code": "<input id=\"cp\" type=\"text\" pattern=\"[0-9]{5}\">\n<script>\n  const cp = document.getElementById(\"cp\");\n  console.log(cp.validity.patternMismatch, cp.checkValidity());\n</script>",
+      "options": [
+        "true false",
+        "true true",
+        "false false",
+        "false true"
+      ],
+      "answer": 3,
+      "explain": "pattern comprueba el formato de un valor no vacío. Sin required se admite dejar el campo vacío."
+    },
+    {
+      "topic": "5.7 Cookies · RA5.d",
+      "href": "../cookies/",
+      "prompt": "En una página sin cookies previas y con cookies habilitadas, ¿qué pares quedan visibles tras un clic en el botón, sin importar el orden?",
+      "code": "const boton = document.getElementById(\"tema\");\nboton.addEventListener(\"click\", function () {\n  document.cookie = \"tema=claro; path=/\";\n  document.cookie = \"grupo=DAW; path=/\";\n  document.cookie = \"tema=oscuro; path=/\";\n  console.log(document.cookie);\n});",
+      "options": [
+        "Solo tema=oscuro",
+        "tema=claro y grupo=DAW",
+        "tema=oscuro y grupo=DAW",
+        "Los dos temas y grupo=DAW"
+      ],
+      "answer": 2,
+      "explain": "Cada asignación escribe una cookie. La última actualiza tema con el mismo nombre, dominio y ruta, sin borrar grupo."
+    },
+    {
+      "topic": "5.7 Cookies · RA5.d",
+      "href": "../cookies/",
+      "prompt": "Al pulsar Guardar, ¿qué valor se escribe para grupo y cuánto dura como máximo según el código?",
+      "code": "const guardar = document.getElementById(\"guardar\");\nguardar.addEventListener(\"click\", function () {\n  const valor = encodeURIComponent(\"DAW 2\");\n  document.cookie = \"grupo=\" + valor + \"; max-age=3600; path=/\";\n});",
+      "options": [
+        "DAW 2 durante 60 segundos",
+        "DAW%202 durante una hora",
+        "DAW+2 durante una hora",
+        "DAW%202 durante 3600 minutos"
+      ],
+      "answer": 1,
+      "explain": "encodeURIComponent transforma el espacio en %20 y conserva el 2 que aparece a continuación. max-age se expresa en segundos y 3600 segundos equivalen a una hora."
+    },
+    {
+      "topic": "5.7 Cookies · RA5.h",
+      "href": "../cookies/",
+      "prompt": "En localhost, con cookies habilitadas y sin otras cookies, ¿qué debe quedar registrado en la consola después de probar el borrado?",
+      "code": "document.cookie = \"tema=claro; path=/\";\ndocument.cookie = \"tema=; max-age=0; path=/\";\nconsole.log(document.cookie === \"\");",
+      "options": [
+        "true, se eliminó la cookie.",
+        "false, sigue guardada con valor vacío.",
+        "false, max-age queda visible.",
+        "false, el borrado solo ocurre al cerrar."
+      ],
+      "answer": 0,
+      "explain": "La segunda escritura mantiene el nombre y la ruta y fija max-age a cero. La cookie caduca de inmediato y la lectura queda vacía."
+    }
+  ]
+}
