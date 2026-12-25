@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dos formas de consultar el menú · XHR y Fetch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav,.line,.titles{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+.line{font-weight:650;font-size:.86rem;margin:14px 0}
+.road{flex:1;display:grid;gap:6px;min-width:0;text-align:center;color:#145577}
+.track{height:4px;background:#ccdce8;border-radius:5px;position:relative}
+.track:last-child{color:#007667}
+.active .track{background:currentColor}
+.active .track:before{content:"";position:absolute;top:-5px;left:0;width:14px;height:14px;background:currentColor;border-radius:50%;border:2px solid white;box-sizing:border-box;box-shadow:0 0 0 1px currentColor;animation:travel 2.7s linear both}
+.return .track:before{animation-name:reply}
+.stop .track:before{animation-play-state:paused}
+.broken .track{background:linear-gradient(to right,#a2381a 42%,transparent 42% 58%,#a2381a 58%)}
+@keyframes reply{from{left:calc(100% - 14px)}to{left:0}}
+@keyframes travel{to{left:calc(100% - 14px)}}
+.titles,.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.titles b{text-align:center;background:#154c79;color:white;padding:6px;border-radius:8px 8px 0 0}
+.titles b+b{background:#00695d}
+.row{margin-top:4px}
+code{font:500 clamp(12px,2.4vw,15px)/1.35 ui-monospace,monospace;text-align:center;background:#e6edf4;color:#415971;padding:7px 3px;overflow-wrap:anywhere;display:grid;align-content:center}
+.current code{color:#123e65;background:#d5eaff;box-shadow:inset 4px 0 #154c79;font-weight:700}
+.current code+code{background:#d0f4e9;color:#035245;box-shadow:inset 4px 0 #007667}
+article{min-height:119px;padding:13px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}.line{font-size:.75rem;gap:5px}header{justify-content:center}button{padding:6px 4px}article{min-height:146px}.road{font-size:.72rem}code{padding:6px 3px}.titles b{font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){.active .track:before{animation:none;left:48%}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Menú del día</strong>
+<select id="mode" aria-label="Situación de la consulta">
+<option value="200">200 · Menú disponible</option>
+<option value="404">404 · Archivo ausente</option>
+<option value="offline">Sin conexión</option>
+</select></header>
+<div class="line" aria-hidden="true">Navegador
+<div id="road" class="road"><div class="track"></div><span id="label"></span><div class="track"></div></div>Servidor</div>
+<div class="titles"><b>XHR · Eventos</b><b>Fetch · Promesas</b></div>
+<div id="rows"></div>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+const road = get("road");
+function render() {
+  const net = mode.value === "offline";
+  const ok = mode.value === "200";
+  const file = mode.value === "404" ? "ausente.txt" : "menu.txt";
+  const rows = [
+    ["open() + eventos", "Preparar la URL"],
+    ["peticion.send()", "fetch(url)"],
+    net ? ["Evento error", "Rechazo → catch"] : ["Evento load", "Respuesta r"],
+    net ? ["Sin estado HTTP", "Sin respuesta"] : ["status: " + mode.value, "r.ok: " + ok],
+    net ? ["Fallo de red", "Fallo de red"] : ok ? ["responseText", "await r.text()"] : ["HTTP 404", "HTTP 404"]
+  ];
+  const captions = [
+    ["¿Qué cambia al pedir el mismo archivo?", "Lee cada fila de izquierda a derecha. Pulsa Iniciar para comparar las dos alternativas o avanza paso a paso."],
+    ["1 de 5 · Preparar", "XHR configura la petición y registra los eventos. Con Fetch basta tener la dirección lista. Aún no se ha enviado nada."],
+    ["2 de 5 · Solicitar", "send() y fetch(url) inician la consulta en sus respectivos ejemplos. La página puede atender otros clics."],
+    net ? ["3 de 5 · Fallo de red", "Sin conexión, XHR dispara error. La promesa de Fetch se rechaza y el código entra en catch."] :
+    ["3 de 5 · Recibir", "XHR dispara load al terminar la descarga. Fetch permite consultar el estado desde que llegan las cabeceras. Los tiempos pueden diferir."],
+    net ? ["4 de 5 · Sin respuesta HTTP", "No llegó ningún código del servidor. No podemos afirmar que el archivo no exista."] :
+    ["4 de 5 · Comprobar", ok ? "200 está entre 200 y 299. El programa puede leer el menú por cualquiera de los dos caminos." : "El servidor sí respondió. XHR recibe 404 y en Fetch ok vale false. El código evita mostrar la página de error como menú."],
+    ["5 de 5 · Actualizar la página", net ? "Muestra un aviso de conexión y permite reintentar. Elige 200 y pulsa Iniciar para probar la recuperación." : ok ? "Ambos caminos muestran «Lentejas y fruta». XHR ya tiene el texto y Fetch espera a terminar de leerlo." : "Ambos caminos muestran «HTTP 404». Revisa la ruta del archivo antes de volver a intentarlo."]
+  ];
+  get("rows").replaceChildren();
+  rows.forEach((texts,i) => {
+    const row = document.createElement("div");
+    row.className = i + 1 === phase ? "row current" : "row";
+    if (i >= 2 && i >= phase) texts = Array(2).fill(['Recibir','Comprobar','Resultado'][i - 2]);
+    for (const text of texts) {
+      const cell = document.createElement("code");
+      cell.textContent = text;
+      row.append(cell);
+    }
+    get("rows").append(row);
+  });
+  road.classList.toggle("active", phase === 2 || (phase === 3 && !net));
+  road.classList.toggle("return", phase === 3 && !net);
+  road.classList.toggle("broken", phase >= 3 && net);
+  road.classList.toggle("stop", !running);
+  get("label").textContent = phase < 2 ? file : phase === 2 ? "GET →" : net ? "Sin conexión" : "← HTTP " + mode.value;
+  get("title").textContent = captions[phase][0];
+  get("message").textContent = captions[phase][1];
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : phase === 5 ? "Repetir" : "Continuar";
+  step.disabled = phase === 5;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  phase++;
+  remaining = 4300;
+  if (phase === 5) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === 5) phase = 0;
+    if (!phase) advance();
+    else { render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+render();
+</script>
+</body>
+</html>
