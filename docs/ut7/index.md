@@ -21,7 +21,7 @@ En la [UT6](../ut6/index.md) aprendiste a modificar el DOM. Ahora vas a consulta
 | [7.3 Objetos y promesas](objetos.md) | la ruta del autobús | RA7.c |
 | [7.4 Propiedades y métodos HTTP](respuesta-http.md) | el inspector de avisos | RA7.d |
 | [7.5 Actualización dinámica del DOM](actualizacion-dom.md) | las plazas de los talleres | RA7.e |
-| [7.6 Envío y recepción de datos](formatos.md) | la solicitud de material | RA7.f |
+| [7.6 Envío y recepción de datos](formatos.md) | la solicitud de plazas para un taller | RA7.f |
 | [7.7 Compatibilidad entre navegadores](compatibilidad.md) | el parte del patio | RA7.g |
 | [7.8 Librerías y frameworks](librerias.md) | la agenda con Axios y Vue | RA7.h |
 | [7.9 Proyecto, pruebas y documentación](proyecto.md) | el panel de inscripciones | RA7.i |

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viaje de los datos · UT7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173651;font:16px/1.4 system-ui,sans-serif}
+main{max-width:780px;margin:auto;background:#f3f7fc;border:1px solid #c5d6e5;border-radius:16px;padding:clamp(10px,3vw,20px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+strong{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#145577}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #91a9be;border-radius:8px;padding:8px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:600;flex:auto}
+button:first-child{color:white;background:#154c79;border-color:#154c79}
+:focus-visible{outline:3px solid #bc5100;outline-offset:2px}
+:disabled{opacity:.55;cursor:default}
+
+.line{display:flex;align-items:center;gap:8px;margin:17px 0;font-size:.88rem;font-weight:bold}
+.track{flex:1;position:relative;text-align:center;padding-bottom:8px;border-bottom:2px dashed #85a0b7;color:#154c79;font-weight:600}
+.track span{position:absolute;bottom:-10px;left:0;display:none;background:currentColor;padding:3px;border-radius:4px}
+.track span:before{display:block;content:"";width:13px;height:9px;background:linear-gradient(32deg,transparent 46%,white 47% 54%,transparent 55%),linear-gradient(-32deg,transparent 46%,white 47% 54%,transparent 55%)}
+.out,.in{border-bottom-style:solid;border-color:currentColor}
+.in{color:#00695d}
+.out span,.in span{display:block;animation:travel 2.8s ease-in-out forwards}
+.in span{animation-name:reply}
+.track.pause span{animation-play-state:paused}
+@keyframes travel{to{left:calc(100% - 19px)}}
+@keyframes reply{from{left:calc(100% - 19px)}to{left:0}}
+@media(prefers-reduced-motion:reduce){.track span{animation:none;left:45%}}
+
+section{background:white;border:1px solid #c5d6e5;border-radius:10px;padding:10px;margin-bottom:8px}
+h2{display:flex;justify-content:space-between;margin:0 0 5px;font-size:.92rem;gap:6px;align-items:center}
+small{font-size:.77rem;color:#48647b}
+code{display:block;font:500 .9rem/1.45 monospace;overflow-wrap:anywhere}
+.active{outline:2px solid #007669;background:#effdfa}
+.bad{outline:2px solid #a13c22;background:#fff2eb}
+#result{color:white;background:#143853;border-radius:8px;padding:11px;font-weight:600}
+article{min-height:130px;padding:12px 0}
+h1{font-size:1.04rem;margin:0 0 4px}
+p{margin:0}
+@media(max-width:480px){body{font-size:14px}header{justify-content:center}button{padding:6px 5px}article{min-height:154px}.line{font-size:.76rem;gap:5px}section{padding:8px}code{font-size:.79rem}h2{font-size:.82rem}small{font-size:.74rem}#result{padding:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Simulación · Solicitud de plazas</strong>
+<select id="mode" aria-label="Formato y tipo de dato">
+<option value="json">JSON · número 2</option>
+<option value="form">Formulario · número 2</option>
+<option value="string">JSON · cadena "2"</option>
+<option value="invalid">JSON mal formado</option>
+<option value="xml">XML sin soporte</option>
+</select></header>
+<div class="line" aria-hidden="true">Navegador<div id="road" class="track"><b id="label"></b><span></span></div>Servidor</div>
+<section><h2>Datos de partida <small>JavaScript</small></h2><code id="source"></code></section>
+<section><h2>Petición <small>POST /eco</small></h2><code id="type">—</code><code id="body">—</code></section>
+<section><h2>Respuesta <small id="status">—</small></h2><code id="rtype">—</code><code id="answer">—</code></section>
+<div id="result">—</div>
+<article aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="message"></p></article>
+<nav aria-label="Controles de la simulación"><button id="play">Iniciar</button><button id="step">Paso a paso</button><button id="reset">Reiniciar</button></nav>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const play = get("play"), step = get("step"), mode = get("mode");
+let phase = 0, running = false, timer, start, remaining;
+function end() { return 5; }
+function render() {
+  const form = mode.value === "form";
+  const xml = mode.value === "xml";
+  const invalid = mode.value === "invalid";
+  const data = {taller:"Radio y vídeo", plazas:mode.value === "string" ? "2" : 2};
+  const type = form ? "application/x-www-form-urlencoded" : xml ? "application/xml" : "application/json";
+  let body = form ? new URLSearchParams(data).toString() : JSON.stringify(data);
+  if (invalid) body = body.slice(0,-1);
+  if (xml) body = "<reserva><taller>Radio y vídeo</taller><plazas>2</plazas></reserva>";
+  const status = xml ? 415 : invalid ? 400 : 200;
+  const ok = status === 200;
+  const answer = xml ? "Formato desconocido" : invalid ? "Petición inválida" :
+    JSON.stringify(form ? Object.fromEntries(new URLSearchParams(body)) : JSON.parse(body));
+  const result = ok ? JSON.parse(answer).plazas : null;
+  const captions = [
+    ["¿Se conserva el tipo de plazas?", "Selecciona un caso. Antes de avanzar, predice qué dará plazas + 1 al recuperar los datos."],
+    ["Crear el objeto", "El campo plazas contiene " + (typeof data.plazas === "number" ? "un número." : "una cadena, como el valor que se suele leer con input.value.") + " El navegador aún no ha enviado nada."],
+    ["Preparar el cuerpo", form ? "URLSearchParams codifica los campos como texto. Los espacios se representan con + y la í con %C3%AD." : invalid ? "Hemos retirado la llave de cierre a propósito. La cabecera sigue anunciando JSON." : xml ? "El cuerpo usa etiquetas XML. El servidor de clase solo admite JSON y formulario codificado." : "JSON.stringify convierte el objeto en texto JSON. Fíjate en las comillas del valor de plazas."],
+    ["Enviar la petición", "POST lleva el cuerpo a /eco. Content-Type describe el formato enviado y Accept indica que preferimos recibir JSON."],
+    ["Interpretar y contestar", xml ? "El servidor rechaza el tipo de contenido. Responde con HTTP 415 y un mensaje de texto." : invalid ? "El servidor admite JSON, pero el cuerpo está incompleto. Responde con HTTP 400." : form ? "El servidor recupera dos cadenas del formulario y las devuelve en JSON. Observa las comillas del 2." : "El servidor interpreta el JSON y devuelve los datos como JSON. No se guarda ninguna reserva."],
+    ["Leer la respuesta", ok ? (typeof result === "number" ? "Después de r.json(), plazas es un número. El operador + suma." : "Después de r.json(), plazas es una cadena. El operador + concatena. Number(plazas) + 1 daría 3.") : "r.ok vale false. El código de la práctica entra en catch antes de llamar a r.json()."]
+  ];
+  get("source").textContent = '{ taller: "Radio y vídeo", plazas: ' + JSON.stringify(data.plazas) + ' }';
+  get("type").textContent = phase >= 2 ? "Content-Type: " + type : "—";
+  get("body").textContent = phase >= 2 ? body : "—";
+  get("status").textContent = phase >= 4 ? "HTTP " + status : "—";
+  get("rtype").textContent = phase >= 4 ? "Content-Type: " + (ok ? "application/json" : "text/plain") : "—";
+  get("answer").textContent = phase >= 4 ? answer : "—";
+  get("result").textContent = phase < 5 ? "Resultado pendiente" : ok ? "Tipo: " + typeof result + " · plazas + 1 → " + JSON.stringify(result + 1) : "Error HTTP " + status + " · Sin datos de reserva";
+  document.querySelectorAll("section").forEach((el,i) => {
+    const active = phase === 1 ? 0 : phase === 2 || phase === 3 ? 1 : phase >= 4 ? 2 : -1;
+    el.className = active === i ? (i === 2 && !ok ? "bad" : "active") : "";
+  });
+  const road = get("road");
+  road.classList.toggle("out", phase === 3);
+  road.classList.toggle("in", phase === 4);
+  road.classList.toggle("pause", !running);
+  get("label").textContent = phase < 3 ? "Preparación" : phase === 3 ? "POST →" : "← HTTP " + status;
+  const [title,description] = captions[phase];
+  const finished = phase === end();
+  get("title").textContent = (phase ? phase + " · " : "") + title;
+  get("message").textContent = description;
+  play.textContent = running ? "Pausar" : phase === 0 ? "Iniciar" : finished ? "Repetir" : "Continuar";
+  step.disabled = finished;
+}
+function schedule() {
+  start = performance.now();
+  timer = setTimeout(advance, remaining);
+}
+function advance() {
+  phase++;
+  remaining = 4800;
+  if (phase === end()) running = false;
+  render();
+  if (running) schedule();
+}
+function reset() {
+  clearTimeout(timer);
+  phase = 0;
+  running = false;
+  render();
+}
+play.addEventListener("click", () => {
+  if (running) {
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (performance.now() - start));
+    running = false;
+    render();
+  } else {
+    running = true;
+    if (phase === end()) phase = 0;
+    if (!phase) advance();
+    else { render(); schedule(); }
+  }
+});
+step.addEventListener("click", () => { clearTimeout(timer); running = false; advance(); });
+get("reset").addEventListener("click",reset);
+mode.addEventListener("change",reset);
+render();
+</script>
+</body>
+</html>
